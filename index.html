@@ -498,11 +498,21 @@ thead th.r{text-align:right}
   border-top:1px solid var(--border);
 }
 .form-sec-title:first-child{margin-top:0;padding-top:0;border-top:none}
-.item-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px}
-.item-card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.item-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;box-shadow:var(--shadow-sm)}
+.item-card+.item-card{margin-top:12px}
+.item-card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;padding-bottom:9px;border-bottom:1px solid var(--border)}
 .item-card-tag{font-size:10.5px;font-weight:700;color:var(--text-mid);text-transform:uppercase;letter-spacing:.05em}
 .item-card-sub{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
 .item-card-sub-label{font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.item-field-label{font-size:9.5px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;display:block}
+/* Abas dentro do card de item (hoje só o Interruptor Inteligente usa, pra
+   separar "Dados do item" de "Casa Inteligente" sem lotar o card de uma vez
+   só — pedido do usuário 2026-11-30, achava o card confuso/bagunçado). */
+.item-card-tabs{display:flex;gap:4px;margin-top:10px;border-bottom:1px solid var(--border)}
+.item-card-tab{padding:7px 10px;font-size:11px;font-weight:700;color:var(--text-dim);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.item-card-tab.active{color:#cfc9f7;border-bottom-color:#6c63d6}
+.item-card-tabpanel{display:none;padding-top:10px}
+.item-card-tabpanel.active{display:block}
 /* Dropdown "Adicionar a partir de..." construído do zero — o <select> nativo
    do navegador tem um popup que NENHUM CSS alcança (renderizado pelo SO),
    sempre ficava claro mesmo com o resto do app no tema escuro. Pedido do
@@ -4054,7 +4064,7 @@ function openModalOrcamentoCli(id){
   document.getElementById('orccli-status').value=o.status||'pendente';
   document.getElementById('orccli-obs').value=o.observacoes||'';
   toggleOrcParc();
-  if(o.itens?.length)o.itens.forEach(i=>addItemRow('orccli-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed));
+  if(o.itens?.length)o.itens.forEach(i=>addItemRow('orccli-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada));
   else _itensEmptyState('orccli-itens-list');
   if(o.parcelas?.length)o.parcelas.forEach(p=>addParcRow('orccli-parc-list',p.vencimento,p.valor,p.forma,p.obs));
   openModal('modal-orcamentocli');
@@ -4172,57 +4182,91 @@ let parcLines=[];
 const ITEM_TIPO_ICON={equipamento:'💻',estoque:'📦',estrutura:'🏗️',servico:'🔧',interruptor:'🔌'};
 const INTERR_LOCAIS=['Sala','Cozinha','Quarto','Banheiro','Área Externa','Corredor','Outro'];
 const INTERR_CORES_LED=['Sem LED','Branco','Azul','Vermelho','Verde','Âmbar'];
+const INTERR_TOMADAS=['Não aplicável','10A','20A'];
 const ITEM_TIPO_LABEL={equipamento:'Equipamento',estoque:'Estoque',estrutura:'Estrutura',servico:'Serviço',interruptor:'Interruptor Inteligente'};
-function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,responsavel,localInstalacao,corLed){
-  // Redesenhado 2026-11-12 (3ª rodada no mesmo print) — cada item agora é um
-  // CARD de verdade (fundo, borda, cabeçalho com tag+excluir, corpo com
-  // descrição em linha cheia e qtd/valor/total numa linha compacta abaixo),
-  // em vez de uma linha de grid crua. O item "em branco" padrão também vira
-  // um card igual aos outros (tag "Item avulso"), não mais uma linha solta
-  // de formato diferente misturada com os itens de verdade.
+function switchItemTab(lid,tab){
+  document.getElementById('itab-basico-'+lid)?.classList.toggle('active',tab==='basico');
+  document.getElementById('itab-casa-'+lid)?.classList.toggle('active',tab==='casa');
+  document.getElementById('itabpanel-basico-'+lid)?.classList.toggle('active',tab==='basico');
+  document.getElementById('itabpanel-casa-'+lid)?.classList.toggle('active',tab==='casa');
+}
+function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,responsavel,localInstalacao,corLed,qtdBotoes,tomada){
+  // Redesenhado 2026-11-30 — o card de Interruptor Inteligente tinha vários
+  // campos (qtd, cor, botões, tomada) todos sem rótulo e amontoados, o que o
+  // próprio usuário (montando um orçamento real) achou confuso demais. Agora
+  // todo campo tem rótulo, e o Interruptor ganhou abas de verdade dentro do
+  // card ("Dados do item" / "Casa Inteligente") em vez de empilhar tudo numa
+  // seção só — pedido explícito do usuário, preferiu abas a tudo visível.
   const lid=uid();itemLines.push(lid);
   const wrap=document.createElement('div');
   wrap.id='it-'+lid;
   wrap.dataset.tipo=tipo||'';
   wrap.className='item-card';
-  wrap.innerHTML=`
-    <div class="item-card-hdr">
-      <span class="item-card-tag">${ITEM_TIPO_ICON[tipo]||'📄'} ${esc(ITEM_TIPO_LABEL[tipo]||'Item avulso')}</span>
-      <button type="button" class="btn btn-danger btn-xs" onclick="removeItemRow('${lid}')" title="Remover item">✕</button>
+
+  const dadosBasicosHtml=`
+    <div>
+      <label class="item-field-label" for="itn-${lid}">Descrição do item/serviço</label>
+      <input class="form-control" id="itn-${lid}" placeholder="Ex: Interruptor inteligente 4 botões" value="${esc(nome||'')}" style="margin-bottom:8px">
     </div>
-    <input class="form-control" id="itn-${lid}" placeholder="Descrição do item/serviço" value="${esc(nome||'')}" style="margin-bottom:8px">
-    <div class="resp-grid-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center">
-      <input class="form-control" style="min-width:0" id="itq-${lid}" type="number" min="0" step="1" value="${qtd||1}" oninput="calcItens()" placeholder="Qtd.">
-      <input class="form-control" style="min-width:0" id="itv-${lid}" type="number" min="0" step="0.01" placeholder="Vr. unit." value="${valorUnit||''}" oninput="calcItens()">
-      <div id="its-${lid}" style="font-weight:700;font-size:13.5px;white-space:nowrap;min-width:84px;text-align:right">R$ 0,00</div>
-    </div>
-    <input type="hidden" id="itt-${lid}" value="${esc(tipo||'')}">
-    <input type="hidden" id="itr-${lid}" value="${esc(refId||'')}">`;
+    <div class="resp-grid-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end">
+      <div><label class="item-field-label" for="itq-${lid}">Quantidade</label><input class="form-control" style="min-width:0" id="itq-${lid}" type="number" min="0" step="1" value="${qtd||1}" oninput="calcItens()"></div>
+      <div><label class="item-field-label" for="itv-${lid}">Valor unitário (R$)</label><input class="form-control" style="min-width:0" id="itv-${lid}" type="number" min="0" step="0.01" placeholder="0,00" value="${valorUnit||''}" oninput="calcItens()"></div>
+      <div><label class="item-field-label">Total</label><div id="its-${lid}" style="font-weight:700;font-size:13.5px;white-space:nowrap;min-width:84px;text-align:right;padding:9px 0">R$ 0,00</div></div>
+    </div>`;
+
+  if(tipo==='interruptor'){
+    wrap.innerHTML=`
+      <div class="item-card-hdr">
+        <span class="item-card-tag">${ITEM_TIPO_ICON[tipo]||'📄'} ${esc(ITEM_TIPO_LABEL[tipo]||'Item avulso')}</span>
+        <button type="button" class="btn btn-danger btn-xs" onclick="removeItemRow('${lid}')" title="Remover item">✕</button>
+      </div>
+      <div class="item-card-tabs">
+        <button type="button" id="itab-basico-${lid}" class="item-card-tab active" onclick="switchItemTab('${lid}','basico')">📝 Dados do item</button>
+        <button type="button" id="itab-casa-${lid}" class="item-card-tab" onclick="switchItemTab('${lid}','casa')">🏠 Casa Inteligente</button>
+      </div>
+      <div id="itabpanel-basico-${lid}" class="item-card-tabpanel active">${dadosBasicosHtml}</div>
+      <div id="itabpanel-casa-${lid}" class="item-card-tabpanel">
+        <div class="resp-grid-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px">
+          <div><label class="item-field-label" for="itl-${lid}">Local de instalação</label>
+            <select class="form-control" style="min-width:0" id="itl-${lid}">
+              <option value="">Selecione…</option>
+              ${INTERR_LOCAIS.map(l=>`<option value="${esc(l)}"${localInstalacao===l?' selected':''}>${esc(l)}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="item-field-label" for="itld-${lid}">Cor</label>
+            <select class="form-control" style="min-width:0" id="itld-${lid}">
+              ${INTERR_CORES_LED.map(c=>`<option value="${esc(c)}"${corLed===c?' selected':''}>${esc(c)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="resp-grid-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
+          <div><label class="item-field-label" for="itb-${lid}">Quantidade de botões</label><input class="form-control" style="min-width:0" id="itb-${lid}" type="number" min="1" step="1" value="${qtdBotoes||1}"></div>
+          <div><label class="item-field-label" for="itt10-${lid}">Tomada integrada</label>
+            <select class="form-control" style="min-width:0" id="itt10-${lid}">
+              ${INTERR_TOMADAS.map(t=>`<option value="${esc(t)}"${(tomada||'Não aplicável')===t?' selected':''}>${esc(t)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      </div>
+      <input type="hidden" id="itt-${lid}" value="${esc(tipo||'')}">
+      <input type="hidden" id="itr-${lid}" value="${esc(refId||'')}">`;
+  } else {
+    wrap.innerHTML=`
+      <div class="item-card-hdr">
+        <span class="item-card-tag">${ITEM_TIPO_ICON[tipo]||'📄'} ${esc(ITEM_TIPO_LABEL[tipo]||'Item avulso')}</span>
+        <button type="button" class="btn btn-danger btn-xs" onclick="removeItemRow('${lid}')" title="Remover item">✕</button>
+      </div>
+      ${dadosBasicosHtml}
+      <input type="hidden" id="itt-${lid}" value="${esc(tipo||'')}">
+      <input type="hidden" id="itr-${lid}" value="${esc(refId||'')}">`;
+  }
   if(tipo==='servico'){
     const sub=document.createElement('div');
     sub.className='item-card-sub';
     sub.innerHTML=`<div class="item-card-sub-label">🔧 Execução do Serviço</div>
     <div class="resp-grid-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
-      <input class="form-control" style="min-width:0" id="itd-${lid}" type="date" value="${dataExecucao||''}" title="Data de execução" placeholder="Data de execução">
-      <input class="form-control" style="min-width:0" id="itp-${lid}" placeholder="Equipe / Responsável" value="${esc(responsavel||'')}">
-    </div>`;
-    wrap.appendChild(sub);
-  }
-  if(tipo==='interruptor'){
-    // Casa inteligente: cada interruptor adicionado ao orçamento pede onde vai
-    // ser instalado (sala/cozinha/banheiro...) e a cor do LED indicador —
-    // pedido do usuário 2026-11-12, pra já vir essa informação junto no item.
-    const sub=document.createElement('div');
-    sub.className='item-card-sub';
-    sub.innerHTML=`<div class="item-card-sub-label">🏠 Casa Inteligente</div>
-    <div class="resp-grid-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
-      <select class="form-control" style="min-width:0" id="itl-${lid}" title="Local de instalação">
-        <option value="">Local de instalação…</option>
-        ${INTERR_LOCAIS.map(l=>`<option value="${esc(l)}"${localInstalacao===l?' selected':''}>${esc(l)}</option>`).join('')}
-      </select>
-      <select class="form-control" style="min-width:0" id="itld-${lid}" title="Cor do LED">
-        ${INTERR_CORES_LED.map(c=>`<option value="${esc(c)}"${corLed===c?' selected':''}>${esc(c)}</option>`).join('')}
-      </select>
+      <div><label class="item-field-label" for="itd-${lid}">Data de execução</label><input class="form-control" style="min-width:0" id="itd-${lid}" type="date" value="${dataExecucao||''}"></div>
+      <div><label class="item-field-label" for="itp-${lid}">Equipe / Responsável</label><input class="form-control" style="min-width:0" id="itp-${lid}" placeholder="Nome" value="${esc(responsavel||'')}"></div>
     </div>`;
     wrap.appendChild(sub);
   }
@@ -4275,6 +4319,8 @@ function collectItens(){
     if(tipo==='interruptor'){
       item.localInstalacao=document.getElementById('itl-'+lid)?.value||'';
       item.corLed=document.getElementById('itld-'+lid)?.value||'';
+      item.qtdBotoes=Number(document.getElementById('itb-'+lid)?.value)||1;
+      item.tomada=document.getElementById('itt10-'+lid)?.value||'Não aplicável';
     }
     return item;
   }).filter(i=>i.nome&&i.qtd>0);
@@ -4942,7 +4988,7 @@ function openModalContrato(id){
   document.getElementById('ctr-lancar').value='sim';
   document.getElementById('ctr-obs').value=c.observacoes||'';
   if(!c.dias)calcDiasLocacao();
-  if(c.itens?.length)c.itens.forEach(i=>addItemRow('ctr-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed));
+  if(c.itens?.length)c.itens.forEach(i=>addItemRow('ctr-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada));
   else _itensEmptyState('ctr-itens-list');
   if(c.parcelas?.length)c.parcelas.forEach(p=>addParcRow('ctr-parc-list',p.vencimento,p.valor,p.forma,p.obs));
   openModal('modal-contrato');
@@ -5022,7 +5068,7 @@ function gerarContratoDeOrcamento(id){
   document.getElementById('ctr-lancar').value='sim';
   document.getElementById('ctr-obs').value=o.observacoes||'';
   calcDiasLocacao();
-  if(o.itens?.length)o.itens.forEach(i=>addItemRow('ctr-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed));
+  if(o.itens?.length)o.itens.forEach(i=>addItemRow('ctr-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada));
   else _itensEmptyState('ctr-itens-list');
   if(o.parcelas?.length)o.parcelas.forEach(p=>addParcRow('ctr-parc-list',p.vencimento,p.valor,p.forma,p.obs));
   closeModal('modal-orcamentocli');
