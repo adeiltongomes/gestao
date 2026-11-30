@@ -4819,7 +4819,19 @@ function _gcItensTableHtml(itens,total,titulo){
   return `<div class="gc-sectitle">${esc(titulo||'Serviços')}</div>
   <table class="gc-table">
     <thead><tr><th class="c">Item</th><th>Nome</th><th class="c">Qtd.</th><th class="c">Vr. Unit.</th><th class="c">Subtotal</th></tr></thead>
-    <tbody>${itens.map((i,idx)=>`<tr><td class="c">${idx+1}</td><td>${esc(i.nome)}${i.tipo==='interruptor'&&(i.localInstalacao||i.corLed)?`<div style="font-size:9px;color:#777;margin-top:2px">${i.localInstalacao?'Instalação: '+esc(i.localInstalacao):''}${i.localInstalacao&&i.corLed?' · ':''}${i.corLed?'LED: '+esc(i.corLed):''}</div>`:''}</td><td class="c">${_gcNum(i.qtd)}</td><td class="c">${_gcNum(i.valorUnit)}</td><td class="c">${_gcNum(i.qtd*i.valorUnit)}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:#999">Nenhum item</td></tr>'}</tbody>
+    <tbody>${itens.map((i,idx)=>{
+      let detalhes='';
+      if(i.tipo==='interruptor'){
+        const pares=[
+          i.localInstalacao?['Instalação',i.localInstalacao]:null,
+          i.corLed?['Cor',i.corLed]:null,
+          i.qtdBotoes?['Botões',String(i.qtdBotoes)]:null,
+          (i.tomada&&i.tomada!=='Não aplicável')?['Tomada',i.tomada]:null,
+        ].filter(Boolean);
+        if(pares.length)detalhes=`<div style="font-size:9px;color:#777;margin-top:2px">${pares.map(([k,v])=>`${k}: ${esc(v)}`).join(' &nbsp;·&nbsp; ')}</div>`;
+      }
+      return `<tr><td class="c">${idx+1}</td><td>${esc(i.nome)}${detalhes}</td><td class="c">${_gcNum(i.qtd)}</td><td class="c">${_gcNum(i.valorUnit)}</td><td class="c">${_gcNum(i.qtd*i.valorUnit)}</td></tr>`;
+    }).join('')||'<tr><td colspan="5" style="text-align:center;color:#999">Nenhum item</td></tr>'}</tbody>
     <tfoot><tr><td colspan="2">Total</td><td class="c">${_gcNum(totalQtd)}</td><td></td><td class="c">${_gcNum(total)}</td></tr></tfoot>
   </table>
   <div class="gc-totalbar"><div>Serviços: ${_gcNum(total)}</div><div><b>Total: ${fmtR(total)}</b></div></div>`;
