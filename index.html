@@ -561,6 +561,13 @@ thead th.r{text-align:right}
    do navegador tem um popup que NENHUM CSS alcança (renderizado pelo SO),
    sempre ficava claro mesmo com o resto do app no tema escuro. Pedido do
    usuário 2026-11-12. */
+/* Duas formas de adicionar item (buscar existente vs cadastrar novo) ficavam
+   uma do lado da outra sem rótulo nenhum, parecendo a mesma coisa "misturada"
+   — pedido do usuário 2026-12-02. Cada uma agora tem seu próprio rótulo e
+   respiro. */
+.itadd-row{margin-bottom:12px}
+.itadd-row .item-field-label{margin-bottom:5px}
+.itadd-row+.itadd-row{padding-top:12px;border-top:1px dashed var(--border)}
 .qp-wrap{position:relative;flex:1;min-width:0}
 .qp-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qp-caret{flex-shrink:0;opacity:.6;font-size:11px}
@@ -1814,16 +1821,22 @@ thead th.r{text-align:right}
       </div>
       <div class="form-sec-title">Itens / Serviços</div>
       <div class="form-group">
-        <div style="display:flex;gap:6px;margin-bottom:6px">
+        <div class="itadd-row">
+          <label class="item-field-label">Adicionar item já cadastrado</label>
           <div class="qp-wrap">
-            <button type="button" class="btn btn-ghost qp-btn" onclick="toggleQuickPick('orccli')">+ Adicionar a partir de Equipamento/Estoque/Estrutura/Serviço… <span class="qp-caret">▾</span></button>
+            <button type="button" class="btn btn-ghost qp-btn" onclick="toggleQuickPick('orccli')">🔎 Buscar em Equipamento/Estoque/Estrutura/Serviço/Interruptor… <span class="qp-caret">▾</span></button>
             <div class="qp-panel hidden" id="orccli-quickpick-panel"></div>
           </div>
-          <button type="button" class="btn btn-ghost btn-sm btn-tag-blue" title="Cadastrar novo equipamento" onclick="quickNovoEquipamento('orccli-itens-list')">💻 Equip.</button>
-          <button type="button" class="btn btn-ghost btn-sm btn-tag-purple" title="Cadastrar novo item de estoque" onclick="quickNovoEstoque('orccli-itens-list')">📦 Estoque</button>
-          <button type="button" class="btn btn-ghost btn-sm btn-tag-amber" title="Cadastrar nova estrutura" onclick="quickNovoEstrutura('orccli-itens-list')">🏗 Estrutura</button>
-          <button type="button" class="btn btn-ghost btn-sm btn-tag-emerald" title="Cadastrar novo serviço" onclick="quickNovoServico('orccli-itens-list')">🔧 Serviço</button>
-          <button type="button" class="btn btn-ghost btn-sm btn-tag-red" title="Cadastrar novo interruptor inteligente" onclick="quickNovoInterruptor('orccli-itens-list')">🔌 Interruptor</button>
+        </div>
+        <div class="itadd-row">
+          <label class="item-field-label">Ou cadastre um novo e já adicione</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-ghost btn-sm btn-tag-blue" title="Cadastrar novo equipamento" onclick="quickNovoEquipamento('orccli-itens-list')">💻 Equip.</button>
+            <button type="button" class="btn btn-ghost btn-sm btn-tag-purple" title="Cadastrar novo item de estoque" onclick="quickNovoEstoque('orccli-itens-list')">📦 Estoque</button>
+            <button type="button" class="btn btn-ghost btn-sm btn-tag-amber" title="Cadastrar nova estrutura" onclick="quickNovoEstrutura('orccli-itens-list')">🏗 Estrutura</button>
+            <button type="button" class="btn btn-ghost btn-sm btn-tag-emerald" title="Cadastrar novo serviço" onclick="quickNovoServico('orccli-itens-list')">🔧 Serviço</button>
+            <button type="button" class="btn btn-ghost btn-sm btn-tag-red" title="Cadastrar novo interruptor inteligente" onclick="quickNovoInterruptor('orccli-itens-list')">🔌 Interruptor</button>
+          </div>
         </div>
         <div id="orccli-itens-list" style="display:flex;flex-direction:column;gap:10px;max-height:480px;overflow-y:auto;padding:10px;background:var(--surface-2);border-radius:8px;border:1.5px solid var(--border)"></div>
         <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="addItemRow('orccli-itens-list')">+ Adicionar Item em Branco</button>
@@ -1905,16 +1918,22 @@ thead th.r{text-align:right}
       </div>
       <div class="form-group">
         <label class="form-label">Itens / Serviços</label>
-        <div style="display:flex;gap:6px;margin-bottom:6px">
+        <div class="itadd-row">
+          <label class="item-field-label">Adicionar item já cadastrado</label>
           <div class="qp-wrap">
-            <button type="button" class="btn btn-ghost qp-btn" onclick="toggleQuickPick('ctr')">+ Adicionar a partir de Equipamento/Estoque/Estrutura/Serviço… <span class="qp-caret">▾</span></button>
+            <button type="button" class="btn btn-ghost qp-btn" onclick="toggleQuickPick('ctr')">🔎 Buscar em Equipamento/Estoque/Estrutura/Serviço/Interruptor… <span class="qp-caret">▾</span></button>
             <div class="qp-panel hidden" id="ctr-quickpick-panel"></div>
           </div>
-          <button type="button" class="btn btn-ghost btn-sm btn-tag-blue" title="Cadastrar novo equipamento" onclick="quickNovoEquipamento('ctr-itens-list')">💻 Equip.</button>
-          <button type="button" class="btn btn-ghost btn-sm btn-tag-purple" title="Cadastrar novo item de estoque" onclick="quickNovoEstoque('ctr-itens-list')">📦 Estoque</button>
-          <button type="button" class="btn btn-ghost btn-sm btn-tag-amber" title="Cadastrar nova estrutura" onclick="quickNovoEstrutura('ctr-itens-list')">🏗 Estrutura</button>
-          <button type="button" class="btn btn-ghost btn-sm btn-tag-emerald" title="Cadastrar novo serviço" onclick="quickNovoServico('ctr-itens-list')">🔧 Serviço</button>
-          <button type="button" class="btn btn-ghost btn-sm btn-tag-red" title="Cadastrar novo interruptor inteligente" onclick="quickNovoInterruptor('ctr-itens-list')">🔌 Interruptor</button>
+        </div>
+        <div class="itadd-row">
+          <label class="item-field-label">Ou cadastre um novo e já adicione</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-ghost btn-sm btn-tag-blue" title="Cadastrar novo equipamento" onclick="quickNovoEquipamento('ctr-itens-list')">💻 Equip.</button>
+            <button type="button" class="btn btn-ghost btn-sm btn-tag-purple" title="Cadastrar novo item de estoque" onclick="quickNovoEstoque('ctr-itens-list')">📦 Estoque</button>
+            <button type="button" class="btn btn-ghost btn-sm btn-tag-amber" title="Cadastrar nova estrutura" onclick="quickNovoEstrutura('ctr-itens-list')">🏗 Estrutura</button>
+            <button type="button" class="btn btn-ghost btn-sm btn-tag-emerald" title="Cadastrar novo serviço" onclick="quickNovoServico('ctr-itens-list')">🔧 Serviço</button>
+            <button type="button" class="btn btn-ghost btn-sm btn-tag-red" title="Cadastrar novo interruptor inteligente" onclick="quickNovoInterruptor('ctr-itens-list')">🔌 Interruptor</button>
+          </div>
         </div>
         <div id="ctr-itens-list" style="display:flex;flex-direction:column;gap:10px;max-height:480px;overflow-y:auto;padding:10px;background:var(--surface-2);border-radius:8px;border:1.5px solid var(--border)"></div>
         <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="addItemRow('ctr-itens-list')">+ Adicionar Item em Branco</button>
@@ -4389,12 +4408,23 @@ function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,respo
 
   const container=document.getElementById(containerId);
   if(!container.querySelector('.item-acc'))container.innerHTML=''; // tira a mensagem de "nenhum item" antes do 1º card real
+  if(!startCollapsed)container.querySelectorAll('.item-acc.open').forEach(el=>el.classList.remove('open')); // só 1 aberto por vez
   container.appendChild(wrap);
   _renumberItemCards(containerId);
   calcItens();
 }
+// Acordeão de verdade: só 1 item aberto por vez — antes, ao adicionar vários
+// itens em sequência (ex: 3 interruptores de uma vez), os anteriores ficavam
+// abertos também e a tela virava uma bagunça de cards sobrepostos (pedido do
+// usuário 2026-12-02: "tudo misturado"). Clicar num item fecha os outros.
 function toggleItemAcc(lid){
-  document.getElementById('it-'+lid)?.classList.toggle('open');
+  const el=document.getElementById('it-'+lid);if(!el)return;
+  const willOpen=!el.classList.contains('open');
+  if(willOpen){
+    const container=el.parentElement;
+    container?.querySelectorAll('.item-acc.open').forEach(x=>x.classList.remove('open'));
+  }
+  el.classList.toggle('open',willOpen);
 }
 function _itemHeaderSync(lid){
   const nome=document.getElementById('itn-'+lid)?.value||'';
