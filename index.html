@@ -5050,8 +5050,13 @@ function _gcItensTableHtml(itens,total,titulo){
         ].filter(Boolean);
         if(pares.length)detalhes=`<div style="font-size:9px;color:#777;margin-top:2px">${pares.map(([k,v])=>`${k}: ${esc(v)}`).join(' &nbsp;·&nbsp; ')}</div>`;
       }
-      const fotoImg=i.foto?`<img src="${esc(i.foto)}" style="width:34px;height:34px;object-fit:cover;border-radius:5px;border:1px solid #ddd;flex-shrink:0">`:'';
-      const nomeCel=i.foto?`<div style="display:flex;align-items:center;gap:8px">${fotoImg}<div>${esc(i.nome)}${detalhes}</div></div>`:`${esc(i.nome)}${detalhes}`;
+      // Item já adicionado ao orçamento antes de o cadastro ter foto não guarda
+      // a própria — busca a foto atual do cadastro (por refId) como reserva,
+      // pra não depender de remover e readicionar o item toda vez que o
+      // cadastro ganha uma foto nova. Pedido do usuário 2026-12-02.
+      const fotoAtual=i.foto||(i.refId?DB.one(i.tipo==='interruptor'?'interruptores':i.tipo==='equipamento'?'equipamentos':i.tipo==='estoque'?'estoque':i.tipo==='estrutura'?'estruturas':i.tipo==='servico'?'servicos':'',i.refId)?.foto:'')||'';
+      const fotoImg=fotoAtual?`<img src="${esc(fotoAtual)}" style="width:34px;height:34px;object-fit:cover;border-radius:5px;border:1px solid #ddd;flex-shrink:0">`:'';
+      const nomeCel=fotoAtual?`<div style="display:flex;align-items:center;gap:8px">${fotoImg}<div>${esc(i.nome)}${detalhes}</div></div>`:`${esc(i.nome)}${detalhes}`;
       return `<tr><td class="c">${idx+1}</td><td>${nomeCel}</td><td class="c">${_gcNum(i.qtd)}</td><td class="c">${_gcNum(i.valorUnit)}</td><td class="c">${_gcNum(i.qtd*i.valorUnit)}</td></tr>`;
     }).join('')||'<tr><td colspan="5" style="text-align:center;color:#999">Nenhum item</td></tr>'}</tbody>
     <tfoot><tr><td colspan="2">Total</td><td class="c">${_gcNum(totalQtd)}</td><td></td><td class="c">${_gcNum(total)}</td></tr></tfoot>
