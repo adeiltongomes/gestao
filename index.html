@@ -531,10 +531,11 @@ thead th.r{text-align:right}
    um card totalmente aberto e eles se amontoavam todos iguais ao rolar a
    lista ("parece carro batido", palavras do usuário). Agora cada item é uma
    linha fina (nº, nome, qtd×valor, total) e só abre pra editar quando clicada. */
-.item-acc{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
-.item-acc+.item-acc{margin-top:8px}
-.item-acc-hdr{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;user-select:none}
-.item-acc-hdr:hover{background:var(--surface-2)}
+.item-acc{background:var(--surface-3);border:1.5px solid var(--border-2);border-radius:10px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.item-acc+.item-acc{margin-top:14px}
+.item-acc.open{border-color:rgba(108,99,214,.5);box-shadow:var(--shadow)}
+.item-acc-hdr{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
+.item-acc-hdr:hover{background:rgba(255,255,255,.04)}
 .item-acc-chevron{color:var(--text-dim);font-size:11px;flex-shrink:0;transition:transform .15s}
 .item-acc.open .item-acc-chevron{transform:rotate(180deg)}
 .item-acc-num{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:var(--surface-3);color:var(--text-mid);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
@@ -4302,6 +4303,7 @@ const INTERR_LOCAIS=['Sala','Cozinha','Quarto','Banheiro','Área Externa','Corre
 const INTERR_CORES_LED=['Sem LED','Branco','Azul','Vermelho','Verde','Âmbar'];
 const INTERR_TOMADAS=['Não aplicável','10A','20A'];
 const ITEM_TIPO_LABEL={equipamento:'Equipamento',estoque:'Estoque',estrutura:'Estrutura',servico:'Serviço',interruptor:'Interruptor Inteligente'};
+const ITEM_TIPO_ACCENT={equipamento:'#6c63d6',estoque:'#a78bfa',estrutura:'#c2873c',servico:'#34d399',interruptor:'#f87171'};
 function switchItemTab(lid,tab){
   document.getElementById('itab-basico-'+lid)?.classList.toggle('active',tab==='basico');
   document.getElementById('itab-casa-'+lid)?.classList.toggle('active',tab==='casa');
@@ -4320,6 +4322,7 @@ function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,respo
   wrap.id='it-'+lid;
   wrap.dataset.tipo=tipo||'';
   wrap.className='item-acc'+(startCollapsed?'':' open');
+  wrap.style.borderLeft='4px solid '+(ITEM_TIPO_ACCENT[tipo]||'#4a4a5a');
 
   const fotoHtml=`
     <div class="itfoto-row">
