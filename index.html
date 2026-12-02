@@ -31,6 +31,7 @@ setInterval(_checkFreshBuild,60000);
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <style>
 /* ═══════════════════════════ DESIGN SYSTEM ═══════════════════════════ */
 :root{
@@ -524,7 +525,8 @@ thead th.r{text-align:right}
 .item-acc-chevron{color:var(--text-dim);font-size:11px;flex-shrink:0;transition:transform .15s}
 .item-acc.open .item-acc-chevron{transform:rotate(180deg)}
 .item-acc-num{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:var(--surface-3);color:var(--text-mid);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
-.item-acc-icon{flex-shrink:0;font-size:14px}
+.item-acc-icon{flex-shrink:0;font-size:14px;width:20px;height:20px;display:flex;align-items:center;justify-content:center}
+.item-acc-icon img{width:100%;height:100%;object-fit:cover;border-radius:4px}
 .item-acc-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--text)}
 .item-acc-qv{flex-shrink:0;font-size:11.5px;color:var(--text-dim);white-space:nowrap}
 .item-acc-total{flex-shrink:0;font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;min-width:72px;text-align:right}
@@ -538,6 +540,10 @@ thead th.r{text-align:right}
   .item-acc-name{flex-basis:100%;order:1}
   .item-acc-total{order:2}
 }
+.itfoto-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.itfoto-thumb{flex-shrink:0;width:56px;height:56px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:20px}
+.itfoto-thumb img{width:100%;height:100%;object-fit:cover}
+.itfoto-actions{flex:1;min-width:0}
 /* Dropdown "Adicionar a partir de..." construído do zero — o <select> nativo
    do navegador tem um popup que NENHUM CSS alcança (renderizado pelo SO),
    sempre ficava claro mesmo com o resto do app no tema escuro. Pedido do
@@ -2202,6 +2208,12 @@ const FIREBASE_CONFIG={
 };
 firebase.initializeApp(FIREBASE_CONFIG);
 const _fsdb=firebase.firestore();
+// Fotos de item NUNCA vão como base64 dentro do documento do orçamento —
+// orçamentoscli é 1 doc Firestore pra TODOS os orçamentos (array no campo
+// `value`), e o limite é 1MB total pro documento inteiro (foi exatamente
+// isso que estourou com `transacoes` em 2026-11-24, ver nota acima). Fotos
+// vão pro Firebase Storage; o item guarda só a URL (poucos bytes).
+const _fsstorage=firebase.storage();
 // `transacoes` guardava o array inteiro num único documento, igual toda
 // tabela aqui — mas em 2026-11-24, importando o contas a pagar (2200+
 // lançamentos), o array estourou o limite de 1MB por documento do Firestore
@@ -4089,7 +4101,7 @@ function openModalOrcamentoCli(id){
   document.getElementById('orccli-status').value=o.status||'pendente';
   document.getElementById('orccli-obs').value=o.observacoes||'';
   toggleOrcParc();
-  if(o.itens?.length)o.itens.forEach(i=>addItemRow('orccli-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true));
+  if(o.itens?.length)o.itens.forEach(i=>addItemRow('orccli-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true,i.foto));
   else _itensEmptyState('orccli-itens-list');
   if(o.parcelas?.length)o.parcelas.forEach(p=>addParcRow('orccli-parc-list',p.vencimento,p.valor,p.forma,p.obs));
   openModal('modal-orcamentocli');
@@ -4215,7 +4227,7 @@ function switchItemTab(lid,tab){
   document.getElementById('itabpanel-basico-'+lid)?.classList.toggle('active',tab==='basico');
   document.getElementById('itabpanel-casa-'+lid)?.classList.toggle('active',tab==='casa');
 }
-function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,responsavel,localInstalacao,corLed,qtdBotoes,tomada,startCollapsed){
+function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,responsavel,localInstalacao,corLed,qtdBotoes,tomada,startCollapsed,foto){
   // Redesenhado 2026-12-02 — vários cards de item empilhados (sobretudo
   // Interruptor repetido várias vezes) ficavam todos abertos e idênticos ao
   // rolar a lista, o usuário descreveu como "parece carro batido". Agora cada
@@ -4228,7 +4240,21 @@ function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,respo
   wrap.dataset.tipo=tipo||'';
   wrap.className='item-acc'+(startCollapsed?'':' open');
 
+  const fotoHtml=`
+    <div class="itfoto-row">
+      <div class="itfoto-thumb" id="itfoto-thumb-${lid}">${foto?`<img src="${esc(foto)}" alt="">`:'<span class="itfoto-icon">📷</span>'}</div>
+      <div class="itfoto-actions">
+        <label class="item-field-label">Foto do produto</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <input type="file" accept="image/*" id="itfile-${lid}" style="display:none" onchange="_uploadItemFoto('${lid}',this.files[0])">
+          <button type="button" class="btn btn-ghost btn-sm" id="itfoto-btn-${lid}" onclick="document.getElementById('itfile-${lid}').click()">${foto?'🔄 Trocar foto':'📷 Adicionar foto'}</button>
+          <button type="button" class="btn btn-ghost btn-sm${foto?'':' hidden'}" id="itfoto-del-${lid}" onclick="removeItemFoto('${lid}')">Remover foto</button>
+        </div>
+      </div>
+      <input type="hidden" id="itf-${lid}" value="${esc(foto||'')}">
+    </div>`;
   const dadosBasicosHtml=`
+    ${fotoHtml}
     <div>
       <label class="item-field-label" for="itn-${lid}">Descrição do item/serviço</label>
       <input class="form-control" id="itn-${lid}" placeholder="Ex: Interruptor inteligente 4 botões" value="${esc(nome||'')}" style="margin-bottom:8px" oninput="_itemHeaderSync('${lid}')">
@@ -4287,7 +4313,7 @@ function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,respo
     <div class="item-acc-hdr" onclick="toggleItemAcc('${lid}')">
       <span class="item-acc-chevron">▾</span>
       <span class="item-acc-num"></span>
-      <span class="item-acc-icon" title="${esc(ITEM_TIPO_LABEL[tipo]||'Item avulso')}">${ITEM_TIPO_ICON[tipo]||'📄'}</span>
+      <span class="item-acc-icon" id="ith-icon-${lid}" title="${esc(ITEM_TIPO_LABEL[tipo]||'Item avulso')}">${foto?`<img src="${esc(foto)}" alt="">`:(ITEM_TIPO_ICON[tipo]||'📄')}</span>
       <span class="item-acc-name" id="ith-name-${lid}">${esc(nome||'')||'Novo item'}</span>
       <span class="item-acc-qv" id="ith-qv-${lid}"></span>
       <span class="item-acc-total" id="ith-tot-${lid}">R$ 0,00</span>
@@ -4311,6 +4337,59 @@ function toggleItemAcc(lid){
 function _itemHeaderSync(lid){
   const nome=document.getElementById('itn-'+lid)?.value||'';
   const nameEl=document.getElementById('ith-name-'+lid);if(nameEl)nameEl.textContent=nome||'Novo item';
+}
+// Foto do item NUNCA vai como base64 dentro do documento do orçamento (ver
+// nota em _fsstorage acima) — sobe pro Firebase Storage comprimida e só a
+// URL fica salva no item. Comprime no client (canvas) antes de subir pra não
+// mandar fotos de celular de vários MB: o PDF/impressão só precisa de uma
+// miniatura, não da foto original em resolução total.
+function _compressImageToBlob(file,maxW,quality){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      const scale=Math.min(1,maxW/img.width);
+      const w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
+      const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Falha ao processar imagem')),'image/jpeg',quality);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Arquivo de imagem inválido'));};
+    img.src=url;
+  });
+}
+function _uploadItemFoto(lid,file){
+  if(!file)return;
+  if(!file.type.startsWith('image/')){toast('Selecione um arquivo de imagem','error');return;}
+  if(file.size>8*1024*1024){toast('Imagem muito grande (máx. 8MB)','error');return;}
+  const thumb=document.getElementById('itfoto-thumb-'+lid);
+  if(thumb)thumb.innerHTML='<span class="itfoto-icon">⏳</span>';
+  _compressImageToBlob(file,640,0.72).then(blob=>{
+    const path='item-fotos/'+lid+'-'+Date.now()+'.jpg';
+    return _fsstorage.ref(path).put(blob).then(snap=>snap.ref.getDownloadURL());
+  }).then(url=>{
+    _applyItemFoto(lid,url);
+  }).catch(e=>{
+    console.error(e);
+    toast('Falha ao enviar foto: '+(e.message||e),'error');
+    if(thumb)thumb.innerHTML='<span class="itfoto-icon">📷</span>';
+  });
+}
+function _applyItemFoto(lid,url){
+  const inp=document.getElementById('itf-'+lid);if(inp)inp.value=url;
+  const thumb=document.getElementById('itfoto-thumb-'+lid);if(thumb)thumb.innerHTML=`<img src="${url}" alt="">`;
+  const icon=document.getElementById('ith-icon-'+lid);if(icon)icon.innerHTML=`<img src="${url}" alt="">`;
+  const btn=document.getElementById('itfoto-btn-'+lid);if(btn)btn.textContent='🔄 Trocar foto';
+  const del=document.getElementById('itfoto-del-'+lid);if(del)del.classList.remove('hidden');
+}
+function removeItemFoto(lid){
+  const inp=document.getElementById('itf-'+lid);if(inp)inp.value='';
+  const thumb=document.getElementById('itfoto-thumb-'+lid);if(thumb)thumb.innerHTML='<span class="itfoto-icon">📷</span>';
+  const icon=document.getElementById('ith-icon-'+lid);
+  if(icon){const tipo=document.getElementById('itt-'+lid)?.value||'';icon.innerHTML=ITEM_TIPO_ICON[tipo]||'📄';}
+  const btn=document.getElementById('itfoto-btn-'+lid);if(btn)btn.textContent='📷 Adicionar foto';
+  const del=document.getElementById('itfoto-del-'+lid);if(del)del.classList.add('hidden');
 }
 function _renumberItemCards(containerId){
   document.getElementById(containerId)?.querySelectorAll('.item-acc-num').forEach((el,idx)=>{el.textContent=idx+1;});
@@ -4355,7 +4434,8 @@ function collectItens(){
       nome:document.getElementById('itn-'+lid)?.value||'',
       qtd:Number(document.getElementById('itq-'+lid)?.value)||0,
       valorUnit:Number(document.getElementById('itv-'+lid)?.value)||0,
-      tipo,refId:document.getElementById('itr-'+lid)?.value||''
+      tipo,refId:document.getElementById('itr-'+lid)?.value||'',
+      foto:document.getElementById('itf-'+lid)?.value||''
     };
     if(tipo==='servico'){
       item.dataExecucao=document.getElementById('itd-'+lid)?.value||'';
@@ -4875,7 +4955,9 @@ function _gcItensTableHtml(itens,total,titulo){
         ].filter(Boolean);
         if(pares.length)detalhes=`<div style="font-size:9px;color:#777;margin-top:2px">${pares.map(([k,v])=>`${k}: ${esc(v)}`).join(' &nbsp;·&nbsp; ')}</div>`;
       }
-      return `<tr><td class="c">${idx+1}</td><td>${esc(i.nome)}${detalhes}</td><td class="c">${_gcNum(i.qtd)}</td><td class="c">${_gcNum(i.valorUnit)}</td><td class="c">${_gcNum(i.qtd*i.valorUnit)}</td></tr>`;
+      const fotoImg=i.foto?`<img src="${esc(i.foto)}" style="width:34px;height:34px;object-fit:cover;border-radius:5px;border:1px solid #ddd;flex-shrink:0">`:'';
+      const nomeCel=i.foto?`<div style="display:flex;align-items:center;gap:8px">${fotoImg}<div>${esc(i.nome)}${detalhes}</div></div>`:`${esc(i.nome)}${detalhes}`;
+      return `<tr><td class="c">${idx+1}</td><td>${nomeCel}</td><td class="c">${_gcNum(i.qtd)}</td><td class="c">${_gcNum(i.valorUnit)}</td><td class="c">${_gcNum(i.qtd*i.valorUnit)}</td></tr>`;
     }).join('')||'<tr><td colspan="5" style="text-align:center;color:#999">Nenhum item</td></tr>'}</tbody>
     <tfoot><tr><td colspan="2">Total</td><td class="c">${_gcNum(totalQtd)}</td><td></td><td class="c">${_gcNum(total)}</td></tr></tfoot>
   </table>
@@ -5045,7 +5127,7 @@ function openModalContrato(id){
   document.getElementById('ctr-lancar').value='sim';
   document.getElementById('ctr-obs').value=c.observacoes||'';
   if(!c.dias)calcDiasLocacao();
-  if(c.itens?.length)c.itens.forEach(i=>addItemRow('ctr-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true));
+  if(c.itens?.length)c.itens.forEach(i=>addItemRow('ctr-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true,i.foto));
   else _itensEmptyState('ctr-itens-list');
   if(c.parcelas?.length)c.parcelas.forEach(p=>addParcRow('ctr-parc-list',p.vencimento,p.valor,p.forma,p.obs));
   openModal('modal-contrato');
@@ -5125,7 +5207,7 @@ function gerarContratoDeOrcamento(id){
   document.getElementById('ctr-lancar').value='sim';
   document.getElementById('ctr-obs').value=o.observacoes||'';
   calcDiasLocacao();
-  if(o.itens?.length)o.itens.forEach(i=>addItemRow('ctr-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true));
+  if(o.itens?.length)o.itens.forEach(i=>addItemRow('ctr-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true,i.foto));
   else _itensEmptyState('ctr-itens-list');
   if(o.parcelas?.length)o.parcelas.forEach(p=>addParcRow('ctr-parc-list',p.vencimento,p.valor,p.forma,p.obs));
   closeModal('modal-orcamentocli');
