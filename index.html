@@ -4105,7 +4105,10 @@ function _quickPickPanelHtml(prefix){
     ['Produtos do Estoque',estq.map(e=>({label:(e.nome||'')+(e.categoria?' ('+e.categoria+')':'')+(e.valorUnit?' — '+fmtR(e.valorUnit):''),val:'es|'+e.id}))],
     ['Estruturas',estruts.map(e=>({label:(e.nome||'')+(e.categoria?' ('+e.categoria+')':'')+' — '+Number(e.qtdDisponivel||0)+'/'+Number(e.qtdTotal||0)+' disp. — '+fmtR(e.valorDia)+'/dia',val:'et|'+e.id}))],
     ['Serviços',servs.map(s=>({label:(s.nome||'')+(s.categoria?' ('+s.categoria+')':'')+(s.valorPadrao?' — '+fmtR(s.valorPadrao):''),val:'sv|'+s.id}))],
-    ['Interruptores Inteligentes',interrs.map(i=>({label:(i.nome||'')+(i.cor?' ('+i.cor+')':'')+(i.valorVenda?' — '+fmtR(i.valorVenda):''),val:'in|'+i.id}))],
+    ['Interruptores Inteligentes',interrs.map(i=>{
+      const specs=[i.cor,i.botoes?Number(i.botoes)+(Number(i.botoes)===1?' botão':' botões'):'',(i.tomada&&i.tomada!=='Não aplicável')?'tomada '+i.tomada:''].filter(Boolean).join(', ');
+      return{label:(i.nome||'')+(specs?' ('+specs+')':'')+(i.valorVenda?' — '+fmtR(i.valorVenda):''),val:'in|'+i.id};
+    })],
   ];
   let html='';
   grupos.forEach(([label,items])=>{
