@@ -231,6 +231,20 @@ strong{font-variant-numeric:tabular-nums}
    clicar já existe. */
 .btn-delete{background:var(--red-bg);color:var(--red-text);border:1px solid rgba(248,113,113,.3)}
 .btn-delete:hover{background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(220,38,38,.4)}
+/* Botões "+Equip./+Estoque/+Estrutura/+Serviço/+Interruptor" eram todos
+   idênticos (cinza, sem ícone) e se perdiam juntos na barra — pedido do
+   usuário 2026-12-02 ("tudo é sem vida, sem destaque"). Cada tipo ganha a
+   cor/ícone que já usamos no resto do app (item-acc-icon, ITEM_TIPO_ICON). */
+.btn-tag-blue{background:var(--blue-bg);color:var(--blue-text);border-color:rgba(108,99,214,.4)}
+.btn-tag-blue:hover{background:rgba(108,99,214,.26);color:var(--blue-text);border-color:rgba(108,99,214,.6)}
+.btn-tag-purple{background:var(--purple-bg);color:var(--purple-text);border-color:rgba(167,139,250,.4)}
+.btn-tag-purple:hover{background:rgba(167,139,250,.26);color:var(--purple-text);border-color:rgba(167,139,250,.6)}
+.btn-tag-amber{background:var(--amber-bg);color:var(--amber-text);border-color:rgba(194,135,60,.4)}
+.btn-tag-amber:hover{background:rgba(194,135,60,.28);color:var(--amber-text);border-color:rgba(194,135,60,.6)}
+.btn-tag-emerald{background:var(--emerald-bg);color:var(--emerald-text);border-color:rgba(52,211,153,.4)}
+.btn-tag-emerald:hover{background:rgba(52,211,153,.26);color:var(--emerald-text);border-color:rgba(52,211,153,.6)}
+.btn-tag-red{background:var(--red-bg);color:var(--red-text);border-color:rgba(248,113,113,.4)}
+.btn-tag-red:hover{background:rgba(248,113,113,.26);color:var(--red-text);border-color:rgba(248,113,113,.6)}
 .btn-ghost{
   background:var(--surface);color:var(--text-mid);
   border:1px solid var(--border);
@@ -528,7 +542,7 @@ thead th.r{text-align:right}
 .item-acc-icon img{width:100%;height:100%;object-fit:cover;border-radius:4px}
 .item-acc-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--text)}
 .item-acc-qv{flex-shrink:0;font-size:11.5px;color:var(--text-dim);white-space:nowrap}
-.item-acc-total{flex-shrink:0;font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;min-width:72px;text-align:right}
+.item-acc-total{flex-shrink:0;font-size:13px;font-weight:800;color:var(--emerald-text);white-space:nowrap;min-width:72px;text-align:right}
 .item-acc-del{flex-shrink:0;background:none;border:none;color:var(--text-dim);font-size:13px;cursor:pointer;padding:4px 6px;border-radius:6px;line-height:1}
 .item-acc-del:hover{background:rgba(239,68,68,.15);color:#f87171}
 .item-acc-body{display:none;padding:0 14px 14px;border-top:1px solid var(--border)}
@@ -1805,15 +1819,15 @@ thead th.r{text-align:right}
             <button type="button" class="btn btn-ghost qp-btn" onclick="toggleQuickPick('orccli')">+ Adicionar a partir de Equipamento/Estoque/Estrutura/Serviço… <span class="qp-caret">▾</span></button>
             <div class="qp-panel hidden" id="orccli-quickpick-panel"></div>
           </div>
-          <button type="button" class="btn btn-ghost btn-sm" title="Cadastrar novo equipamento" onclick="quickNovoEquipamento('orccli-itens-list')">+ Equip.</button>
-          <button type="button" class="btn btn-ghost btn-sm" title="Cadastrar novo item de estoque" onclick="quickNovoEstoque('orccli-itens-list')">+ Estoque</button>
-          <button type="button" class="btn btn-ghost btn-sm" title="Cadastrar nova estrutura" onclick="quickNovoEstrutura('orccli-itens-list')">+ Estrutura</button>
-          <button type="button" class="btn btn-ghost btn-sm" title="Cadastrar novo serviço" onclick="quickNovoServico('orccli-itens-list')">+ Serviço</button>
-          <button type="button" class="btn btn-ghost btn-sm" title="Cadastrar novo interruptor inteligente" onclick="quickNovoInterruptor('orccli-itens-list')">+ Interruptor</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-tag-blue" title="Cadastrar novo equipamento" onclick="quickNovoEquipamento('orccli-itens-list')">💻 Equip.</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-tag-purple" title="Cadastrar novo item de estoque" onclick="quickNovoEstoque('orccli-itens-list')">📦 Estoque</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-tag-amber" title="Cadastrar nova estrutura" onclick="quickNovoEstrutura('orccli-itens-list')">🏗 Estrutura</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-tag-emerald" title="Cadastrar novo serviço" onclick="quickNovoServico('orccli-itens-list')">🔧 Serviço</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-tag-red" title="Cadastrar novo interruptor inteligente" onclick="quickNovoInterruptor('orccli-itens-list')">🔌 Interruptor</button>
         </div>
         <div id="orccli-itens-list" style="display:flex;flex-direction:column;gap:10px;max-height:480px;overflow-y:auto;padding:10px;background:var(--surface-2);border-radius:8px;border:1.5px solid var(--border)"></div>
         <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="addItemRow('orccli-itens-list')">+ Adicionar Item em Branco</button>
-        <div style="text-align:right;margin-top:8px;font-weight:800;font-size:15px">Total: <span id="orccli-total-view">R$ 0,00</span></div>
+        <div style="text-align:right;margin-top:8px;font-weight:800;font-size:19px;color:var(--emerald-text)">Total: <span id="orccli-total-view">R$ 0,00</span></div>
       </div>
       <div class="form-sec-title">Pagamento</div>
       <div class="form-row">
@@ -1896,15 +1910,15 @@ thead th.r{text-align:right}
             <button type="button" class="btn btn-ghost qp-btn" onclick="toggleQuickPick('ctr')">+ Adicionar a partir de Equipamento/Estoque/Estrutura/Serviço… <span class="qp-caret">▾</span></button>
             <div class="qp-panel hidden" id="ctr-quickpick-panel"></div>
           </div>
-          <button type="button" class="btn btn-ghost btn-sm" title="Cadastrar novo equipamento" onclick="quickNovoEquipamento('ctr-itens-list')">+ Equip.</button>
-          <button type="button" class="btn btn-ghost btn-sm" title="Cadastrar novo item de estoque" onclick="quickNovoEstoque('ctr-itens-list')">+ Estoque</button>
-          <button type="button" class="btn btn-ghost btn-sm" title="Cadastrar nova estrutura" onclick="quickNovoEstrutura('ctr-itens-list')">+ Estrutura</button>
-          <button type="button" class="btn btn-ghost btn-sm" title="Cadastrar novo serviço" onclick="quickNovoServico('ctr-itens-list')">+ Serviço</button>
-          <button type="button" class="btn btn-ghost btn-sm" title="Cadastrar novo interruptor inteligente" onclick="quickNovoInterruptor('ctr-itens-list')">+ Interruptor</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-tag-blue" title="Cadastrar novo equipamento" onclick="quickNovoEquipamento('ctr-itens-list')">💻 Equip.</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-tag-purple" title="Cadastrar novo item de estoque" onclick="quickNovoEstoque('ctr-itens-list')">📦 Estoque</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-tag-amber" title="Cadastrar nova estrutura" onclick="quickNovoEstrutura('ctr-itens-list')">🏗 Estrutura</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-tag-emerald" title="Cadastrar novo serviço" onclick="quickNovoServico('ctr-itens-list')">🔧 Serviço</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-tag-red" title="Cadastrar novo interruptor inteligente" onclick="quickNovoInterruptor('ctr-itens-list')">🔌 Interruptor</button>
         </div>
         <div id="ctr-itens-list" style="display:flex;flex-direction:column;gap:10px;max-height:480px;overflow-y:auto;padding:10px;background:var(--surface-2);border-radius:8px;border:1.5px solid var(--border)"></div>
         <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="addItemRow('ctr-itens-list')">+ Adicionar Item em Branco</button>
-        <div style="text-align:right;margin-top:8px;font-weight:800;font-size:15px">Total: <span id="ctr-total-view">R$ 0,00</span></div>
+        <div style="text-align:right;margin-top:8px;font-weight:800;font-size:19px;color:var(--emerald-text)">Total: <span id="ctr-total-view">R$ 0,00</span></div>
       </div>
       <div class="form-row">
         <div class="form-group"><label class="form-label">Parcelas</label>
