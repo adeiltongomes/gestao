@@ -1490,6 +1490,13 @@ thead th.r{text-align:right}
         <div class="form-group"><label class="form-label">Quantos Botões</label><input class="form-control" id="interr-botoes" type="number" min="1" value="1"></div>
         <div class="form-group"><label class="form-label">Fabricante</label><input class="form-control" id="interr-fabricante" placeholder="Ex: Positivo Casa Inteligente"></div>
       </div>
+      <div class="form-group"><label class="form-label">Tomada integrada</label>
+        <select class="form-control" id="interr-tomada">
+          <option value="Não aplicável">Não aplicável</option>
+          <option value="10A">10A</option>
+          <option value="20A">20A</option>
+        </select>
+      </div>
       <div class="form-group"><label class="form-label">Sincroniza com</label>
         <div style="display:flex;gap:16px;flex-wrap:wrap;padding:10px 0">
           <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" class="interr-sinc" value="Alexa"> Alexa</label>
@@ -2631,6 +2638,7 @@ function openModalInterruptor(id){
   const sinc=i.sincroniza||[];
   document.querySelectorAll('.interr-sinc').forEach(cb=>cb.checked=sinc.includes(cb.value));
   document.getElementById('interr-foto').value=i.foto||'';
+  document.getElementById('interr-tomada').value=i.tomada||'Não aplicável';
   const thumb=document.getElementById('interrfoto-thumb');
   const btn=document.getElementById('interrfoto-btn');
   const del=document.getElementById('interrfoto-del');
@@ -2676,11 +2684,12 @@ function saveInterruptor(){
     valorVenda:document.getElementById('interr-venda').value,
     observacoes:document.getElementById('interr-obs').value,
     foto:document.getElementById('interr-foto').value||'',
+    tomada:document.getElementById('interr-tomada').value||'Não aplicável',
   });
   closeModal('modal-interruptor');renderInterruptores();toast('Interruptor salvo!','success');
   if(_quickItemTarget){
     const i=DB.one('interruptores',id);
-    if(i)addItemRow(_quickItemTarget,i.nome||'',1,Number(i.valorVenda)||0,'interruptor',i.id,'','','','',1,'',false,i.foto||'');
+    if(i)addItemRow(_quickItemTarget,i.nome||'',1,Number(i.valorVenda)||0,'interruptor',i.id,'','','',i.cor||'',i.botoes||1,i.tomada||'',false,i.foto||'');
     _quickItemTarget=null;
   }
 }
@@ -4069,7 +4078,7 @@ function _quickPickResolve(val){
   if(kind==='es'){const e=DB.one('estoque',id);return{nome:e?.nome||'',valorUnit:Number(e?.valorUnit)||0,tipo:'estoque',refId:id};}
   if(kind==='et'){const e=DB.one('estruturas',id);return{nome:e?.nome||'',valorUnit:Number(e?.valorDia)||0,tipo:'estrutura',refId:id};}
   if(kind==='sv'){const s=DB.one('servicos',id);return{nome:s?.nome||'',valorUnit:Number(s?.valorPadrao)||0,tipo:'servico',refId:id};}
-  if(kind==='in'){const i=DB.one('interruptores',id);return{nome:i?.nome||'',valorUnit:Number(i?.valorVenda)||0,tipo:'interruptor',refId:id,foto:i?.foto||''};}
+  if(kind==='in'){const i=DB.one('interruptores',id);return{nome:i?.nome||'',valorUnit:Number(i?.valorVenda)||0,tipo:'interruptor',refId:id,foto:i?.foto||'',corLed:i?.cor||'',qtdBotoes:i?.botoes||1,tomada:i?.tomada||''};}
   return{nome:'',valorUnit:0,tipo:'',refId:''};
 }
 // Dropdown "Adicionar a partir de..." redesenhado do zero 2026-11-12 — era um
@@ -4102,7 +4111,7 @@ function toggleQuickPick(prefix){
 }
 function _quickPickSelect(prefix,val){
   const r=_quickPickResolve(val);
-  addItemRow(prefix+'-itens-list',r.nome,1,r.valorUnit,r.tipo,r.refId,'','','','',1,'',false,r.foto||'');
+  addItemRow(prefix+'-itens-list',r.nome,1,r.valorUnit,r.tipo,r.refId,'','','',r.corLed||'',r.qtdBotoes||1,r.tomada||'',false,r.foto||'');
   document.getElementById(prefix+'-quickpick-panel').classList.add('hidden');
 }
 document.addEventListener('click',e=>{
