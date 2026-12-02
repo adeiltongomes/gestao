@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -34,22 +34,23 @@ setInterval(_checkFreshBuild,60000);
 <style>
 /* ═══════════════════════════ DESIGN SYSTEM ═══════════════════════════ */
 :root{
-  /* Tema escuro AccertTech 2026-11-11 — indigo da marca (#2e2a86) clareado pra
-     #6c63d6 (o tom original é escuro demais pra servir de destaque sobre fundo
-     preto; a marca em si não muda, só a versão usada como acento de tela) +
-     dourado da marca (#c2873c) usado direto, sem precisar clarear. */
-  /* color-scheme:dark — sem isso, o iOS Safari desenha o texto NATIVO de
-     <input type=date> (os campos dd/mm/aaaa) assumindo fundo claro, e como
-     nosso app é sempre escuro (não tem modo claro) o texto saía escuro em
-     cima de fundo escuro — invisível, os campos de data pareciam "em branco"
-     no celular. Achado real do usuário 2026-11-24 (print do iPhone). */
-  color-scheme:dark;
-  --bg:#0a0a0f;
-  --surface:#15151f;
-  --surface-2:#1b1b28;
-  --surface-3:#232332;
-  --border:rgba(255,255,255,.08);
-  --border-2:rgba(255,255,255,.16);
+  /* Tema claro AccertTech 2026-12-02 — pedido do usuário no lugar do escuro
+     original (achava tudo "sem vida" e preto demais). A barra lateral
+     continua escura de propósito (sidebar-* abaixo não mudou) — padrão comum
+     de app com sidebar escura + conteúdo claro, menos arriscado que clarear
+     tudo de uma vez. Indigo da marca (#6c63d6) e dourado (#c2873c) continuam
+     os acentos, só escurecidos onde precisavam de mais contraste sobre
+     branco (ver --*-text abaixo). */
+  /* color-scheme:light — o conteúdo agora é claro; isso faz o texto NATIVO de
+     <input type=date> no Safari/iOS desenhar escuro-sobre-claro (antes era o
+     contrário, ver nota histórica do achado de 2026-11-24 com tema escuro). */
+  color-scheme:light;
+  --bg:#eef0f4;
+  --surface:#ffffff;
+  --surface-2:#f4f5f8;
+  --surface-3:#ffffff;
+  --border:rgba(0,0,0,.1);
+  --border-2:rgba(0,0,0,.18);
 
   --sidebar-bg:#0a0a0f;
   --sidebar-text:rgba(255,255,255,.5);
@@ -60,16 +61,16 @@ setInterval(_checkFreshBuild,60000);
   --sidebar-w:252px;
 
   --blue:#6c63d6;--blue-d:#5950c4;
-  --blue-bg:rgba(108,99,214,.15);--blue-text:#cfc9f7;
+  --blue-bg:rgba(108,99,214,.12);--blue-text:#4f46c7;
   --blue-light:#8a82e8;
-  --emerald:#34d399;--emerald-bg:rgba(52,211,153,.15);--emerald-text:#86efac;
-  --green:#34d399;
-  --red:#f87171;--red-bg:rgba(248,113,113,.15);--red-text:#fca5a5;
-  --amber:#c2873c;--amber-bg:rgba(194,135,60,.18);--amber-text:#e3b872;
-  --purple:#a78bfa;--purple-bg:rgba(167,139,250,.15);--purple-text:#c4b5fd;
+  --emerald:#15803d;--emerald-bg:rgba(52,211,153,.14);--emerald-text:#15803d;
+  --green:#15803d;
+  --red:#c0392b;--red-bg:rgba(248,113,113,.14);--red-text:#c0392b;
+  --amber:#8a5a1e;--amber-bg:rgba(194,135,60,.16);--amber-text:#8a5a1e;
+  --purple:#7c3aed;--purple-bg:rgba(167,139,250,.14);--purple-text:#7c3aed;
   --gold:#c2873c;--gold-d:#a66f2e;
 
-  --text:#f1f1f5;--text-mid:#b2b0c2;--text-dim:#8a869a;
+  --text:#1a1a22;--text-mid:#5b5a66;--text-dim:#78767f;
 
   --header-h:60px;
   --radius:14px;--radius-sm:9px;--radius-xs:6px;
@@ -185,8 +186,8 @@ strong{font-variant-numeric:tabular-nums}
 }
 .card-value{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
 .card-sub{font-size:11.5px;color:var(--text-dim);margin-top:6px;font-weight:500}
-.card.green .card-value{color:#34d399}
-.card.red .card-value{color:#f87171}
+.card.green .card-value{color:#15803d}
+.card.red .card-value{color:#c0392b}
 .card.blue .card-value{color:#8a82e8}
 .card.orange .card-value{color:#c2873c}
 
@@ -265,10 +266,10 @@ strong{font-variant-numeric:tabular-nums}
   transition:all .15s;font-family:inherit;font-weight:600;
 }
 .action-btn:hover{background:var(--surface-2);color:var(--text);border-color:var(--border-2);transform:scale(1.05)}
-.action-btn.pay{color:#34d399;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.12)}
-.action-btn.pay:hover{background:rgba(52,211,153,.22);border-color:#34d399}
-.action-btn.del{color:#f87171;border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.1)}
-.action-btn.del:hover{background:rgba(248,113,113,.2);border-color:#f87171}
+.action-btn.pay{color:#15803d;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.12)}
+.action-btn.pay:hover{background:rgba(52,211,153,.22);border-color:#15803d}
+.action-btn.del{color:#c0392b;border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.1)}
+.action-btn.del:hover{background:rgba(248,113,113,.2);border-color:#c0392b}
 .action-btn.edit{color:#8a82e8;border-color:rgba(108,99,214,.35);background:rgba(108,99,214,.12)}
 .action-btn.edit:hover{background:rgba(108,99,214,.22);border-color:#8a82e8}
 
@@ -327,8 +328,8 @@ strong{font-variant-numeric:tabular-nums}
 .fin-dhdr-right{display:flex;align-items:center;gap:8px}
 .fin-dhdr-label{font-size:10px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em}
 .fin-dhdr-net{font-size:12px;font-weight:700;padding:4px 11px;border-radius:6px}
-.fin-dhdr-net.pos{background:rgba(52,211,153,.15);color:#34d399}
-.fin-dhdr-net.neg{background:rgba(248,113,113,.15);color:#f87171}
+.fin-dhdr-net.pos{background:rgba(52,211,153,.15);color:#15803d}
+.fin-dhdr-net.neg{background:rgba(248,113,113,.15);color:#c0392b}
 
 /* ── FINANCEIRO — LINHA DE TRANSAÇÃO ── */
 .fin-row td{padding:10px 20px!important;vertical-align:middle}
@@ -343,8 +344,8 @@ strong{font-variant-numeric:tabular-nums}
   font-size:16px;font-weight:900;flex-shrink:0;
   letter-spacing:-.02em;
 }
-.fin-row.fin-e .fin-row-icon{background:rgba(52,211,153,.15);color:#34d399}
-.fin-row.fin-s .fin-row-icon{background:rgba(248,113,113,.15);color:#f87171}
+.fin-row.fin-e .fin-row-icon{background:rgba(52,211,153,.15);color:#15803d}
+.fin-row.fin-s .fin-row-icon{background:rgba(248,113,113,.15);color:#c0392b}
 .fin-row-title{font-weight:600;font-size:13.5px;color:var(--text);line-height:1.3}
 .fin-row-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}
 .fin-sub-item{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--text-mid);white-space:nowrap}
@@ -370,7 +371,7 @@ strong{font-variant-numeric:tabular-nums}
    mais atenção (âmbar), já pago fica discreto (verde apagado). */
 .fin-venc-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;border-radius:7px;padding:4px 10px;margin-top:6px;width:fit-content;white-space:nowrap}
 .fin-venc-chip.pendente{color:#fbbf24;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.35)}
-.fin-venc-chip.pago{color:#34d399;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25)}
+.fin-venc-chip.pago{color:#15803d;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25)}
 /* O vencimento mora em lugares diferentes dependendo do tamanho de tela — no
    computador fica no meio do card (ao lado da categoria), mas isso espremia
    demais a linha no celular/iPad (onde a categoria já divide espaço com o
@@ -392,8 +393,8 @@ strong{font-variant-numeric:tabular-nums}
 .fin-cat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .fin-row-amount{text-align:right;white-space:nowrap;min-width:145px}
 .fin-amount-val{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-.fin-amount-val.e{color:#34d399}
-.fin-amount-val.s{color:#f87171}
+.fin-amount-val.e{color:#15803d}
+.fin-amount-val.s{color:#c0392b}
 
 /* ── STATUS PILL ── */
 .status-pill{
@@ -402,9 +403,9 @@ strong{font-variant-numeric:tabular-nums}
   font-size:10.5px;font-weight:700;letter-spacing:.02em;
 }
 .status-pill::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
-.status-pill.pago{background:rgba(52,211,153,.15);color:#34d399;border:1px solid rgba(52,211,153,.35)}
+.status-pill.pago{background:rgba(52,211,153,.15);color:#15803d;border:1px solid rgba(52,211,153,.35)}
 .status-pill.pago::before{background:#34d399}
-.status-pill.pendente{background:rgba(194,135,60,.18);color:#e3b872;border:1px solid rgba(194,135,60,.4)}
+.status-pill.pendente{background:rgba(194,135,60,.18);color:#8a5a1e;border:1px solid rgba(194,135,60,.4)}
 .status-pill.pendente::before{background:#c2873c;animation:pulse 2s infinite}
 
 /* ── INPUTS ── */
@@ -461,13 +462,13 @@ thead th.r{text-align:right}
   font-size:10.5px;font-weight:700;white-space:nowrap;
   letter-spacing:.02em;
 }
-.badge-green{background:rgba(52,211,153,.15);color:#34d399}
-.badge-red{background:rgba(248,113,113,.15);color:#f87171}
-.badge-orange{background:rgba(194,135,60,.18);color:#e3b872}
-.badge-blue{background:rgba(108,99,214,.15);color:#cfc9f7}
-.badge-purple{background:rgba(167,139,250,.15);color:#c4b5fd}
+.badge-green{background:rgba(52,211,153,.15);color:#15803d}
+.badge-red{background:rgba(248,113,113,.15);color:#c0392b}
+.badge-orange{background:rgba(194,135,60,.18);color:#8a5a1e}
+.badge-blue{background:rgba(108,99,214,.15);color:#4f46c7}
+.badge-purple{background:rgba(167,139,250,.15);color:#7c3aed}
 .badge-gray{background:var(--surface-3);color:var(--text-mid);border:1px solid var(--border)}
-.badge-indigo{background:rgba(108,99,214,.2);color:#cfc9f7}
+.badge-indigo{background:rgba(108,99,214,.2);color:#4f46c7}
 
 /* ── TIPO PILL (entrada/saída) ── */
 .tipo-pill{
@@ -475,8 +476,8 @@ thead th.r{text-align:right}
   padding:3px 8px;border-radius:5px;
   font-size:10.5px;font-weight:700;
 }
-.tipo-pill.entrada{background:rgba(52,211,153,.15);color:#34d399}
-.tipo-pill.saida{background:rgba(248,113,113,.15);color:#f87171}
+.tipo-pill.entrada{background:rgba(52,211,153,.15);color:#15803d}
+.tipo-pill.saida{background:rgba(248,113,113,.15);color:#c0392b}
 
 /* ── STATUS DOT ── */
 .status-dot{
@@ -486,7 +487,7 @@ thead th.r{text-align:right}
 .status-dot::before{
   content:'';width:7px;height:7px;border-radius:50%;flex-shrink:0;
 }
-.status-dot.pago{color:#34d399}
+.status-dot.pago{color:#15803d}
 .status-dot.pago::before{background:#34d399}
 .status-dot.pendente{color:#c2873c}
 .status-dot.pendente::before{background:#c2873c;animation:pulse 2s infinite}
@@ -524,7 +525,7 @@ thead th.r{text-align:right}
    só — pedido do usuário 2026-11-30, achava o card confuso/bagunçado). */
 .item-card-tabs{display:flex;gap:4px;margin-top:10px;border-bottom:1px solid var(--border)}
 .item-card-tab{padding:7px 10px;font-size:11px;font-weight:700;color:var(--text-dim);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
-.item-card-tab.active{color:#cfc9f7;border-bottom-color:#6c63d6}
+.item-card-tab.active{color:#4f46c7;border-bottom-color:#6c63d6}
 .item-card-tabpanel{display:none;padding-top:10px}
 .item-card-tabpanel.active{display:block}
 /* Lista de itens em acordeão — redesenhado 2026-12-02: antes cada item virava
@@ -545,7 +546,7 @@ thead th.r{text-align:right}
 .item-acc-qv{flex-shrink:0;font-size:11.5px;color:var(--text-dim);white-space:nowrap}
 .item-acc-total{flex-shrink:0;font-size:13px;font-weight:800;color:var(--emerald-text);white-space:nowrap;min-width:72px;text-align:right}
 .item-acc-del{flex-shrink:0;background:none;border:none;color:var(--text-dim);font-size:13px;cursor:pointer;padding:4px 6px;border-radius:6px;line-height:1}
-.item-acc-del:hover{background:rgba(239,68,68,.15);color:#f87171}
+.item-acc-del:hover{background:rgba(239,68,68,.15);color:#c0392b}
 .item-acc-body{display:none;padding:0 14px 14px;border-top:1px solid var(--border)}
 .item-acc.open .item-acc-body{display:block;padding-top:12px}
 @media (max-width:560px){
@@ -590,7 +591,7 @@ thead th.r{text-align:right}
   background:var(--surface-2);border:1px solid var(--border);color:var(--text-mid);
   font-size:16px;cursor:pointer;transition:all .15s;
 }
-.modal-close:hover{background:rgba(248,113,113,.15);color:#f87171;border-color:rgba(248,113,113,.4)}
+.modal-close:hover{background:rgba(248,113,113,.15);color:#c0392b;border-color:rgba(248,113,113,.4)}
 .modal-body{padding:18px 22px}
 .modal-footer{
   display:flex;gap:8px;justify-content:flex-end;
@@ -605,9 +606,9 @@ thead th.r{text-align:right}
   max-width:320px;animation:slideIn .2s cubic-bezier(.4,0,.2,1);
   box-shadow:var(--shadow-md);background:var(--surface);
 }
-.toast-success{color:#34d399;border:1px solid rgba(52,211,153,.35);border-left:4px solid #34d399}
-.toast-info{color:#cfc9f7;border:1px solid rgba(108,99,214,.35);border-left:4px solid #6c63d6}
-.toast-error{color:#f87171;border:1px solid rgba(248,113,113,.35);border-left:4px solid #f87171}
+.toast-success{color:#15803d;border:1px solid rgba(52,211,153,.35);border-left:4px solid #34d399}
+.toast-info{color:#4f46c7;border:1px solid rgba(108,99,214,.35);border-left:4px solid #6c63d6}
+.toast-error{color:#c0392b;border:1px solid rgba(248,113,113,.35);border-left:4px solid #f87171}
 @keyframes slideIn{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
 
 /* ── TABS ── */
@@ -5956,7 +5957,7 @@ async function initApp(){
   try{
     await DB.init();
   }catch(e){
-    if(lov)lov.innerHTML='<div style="color:#f87171;text-align:center;padding:40px"><div style="font-size:32px;margin-bottom:12px">⚠</div><div style="font-size:14px;font-weight:600;margin-bottom:8px">Erro ao conectar</div><div style="font-size:12px;color:#94a3b8">Verifique sua conexão e recarregue a página</div><br><button onclick="location.reload()" style="padding:9px 20px;background:#3b82f6;color:#fff;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit">Recarregar</button></div>';
+    if(lov)lov.innerHTML='<div style="color:#c0392b;text-align:center;padding:40px"><div style="font-size:32px;margin-bottom:12px">⚠</div><div style="font-size:14px;font-weight:600;margin-bottom:8px">Erro ao conectar</div><div style="font-size:12px;color:#94a3b8">Verifique sua conexão e recarregue a página</div><br><button onclick="location.reload()" style="padding:9px 20px;background:#3b82f6;color:#fff;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit">Recarregar</button></div>';
     return;
   }
   if(lov)lov.style.display='none';
