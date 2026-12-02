@@ -513,6 +513,31 @@ thead th.r{text-align:right}
 .item-card-tab.active{color:#cfc9f7;border-bottom-color:#6c63d6}
 .item-card-tabpanel{display:none;padding-top:10px}
 .item-card-tabpanel.active{display:block}
+/* Lista de itens em acordeão — redesenhado 2026-12-02: antes cada item virava
+   um card totalmente aberto e eles se amontoavam todos iguais ao rolar a
+   lista ("parece carro batido", palavras do usuário). Agora cada item é uma
+   linha fina (nº, nome, qtd×valor, total) e só abre pra editar quando clicada. */
+.item-acc{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.item-acc+.item-acc{margin-top:8px}
+.item-acc-hdr{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;user-select:none}
+.item-acc-hdr:hover{background:var(--surface-2)}
+.item-acc-chevron{color:var(--text-dim);font-size:11px;flex-shrink:0;transition:transform .15s}
+.item-acc.open .item-acc-chevron{transform:rotate(180deg)}
+.item-acc-num{flex-shrink:0;width:20px;height:20px;border-radius:50%;background:var(--surface-3);color:var(--text-mid);font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.item-acc-icon{flex-shrink:0;font-size:14px}
+.item-acc-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--text)}
+.item-acc-qv{flex-shrink:0;font-size:11.5px;color:var(--text-dim);white-space:nowrap}
+.item-acc-total{flex-shrink:0;font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;min-width:72px;text-align:right}
+.item-acc-del{flex-shrink:0;background:none;border:none;color:var(--text-dim);font-size:13px;cursor:pointer;padding:4px 6px;border-radius:6px;line-height:1}
+.item-acc-del:hover{background:rgba(239,68,68,.15);color:#f87171}
+.item-acc-body{display:none;padding:0 14px 14px;border-top:1px solid var(--border)}
+.item-acc.open .item-acc-body{display:block;padding-top:12px}
+@media (max-width:560px){
+  .item-acc-qv{display:none}
+  .item-acc-hdr{flex-wrap:wrap}
+  .item-acc-name{flex-basis:100%;order:1}
+  .item-acc-total{order:2}
+}
 /* Dropdown "Adicionar a partir de..." construído do zero — o <select> nativo
    do navegador tem um popup que NENHUM CSS alcança (renderizado pelo SO),
    sempre ficava claro mesmo com o resto do app no tema escuro. Pedido do
@@ -4064,7 +4089,7 @@ function openModalOrcamentoCli(id){
   document.getElementById('orccli-status').value=o.status||'pendente';
   document.getElementById('orccli-obs').value=o.observacoes||'';
   toggleOrcParc();
-  if(o.itens?.length)o.itens.forEach(i=>addItemRow('orccli-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada));
+  if(o.itens?.length)o.itens.forEach(i=>addItemRow('orccli-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true));
   else _itensEmptyState('orccli-itens-list');
   if(o.parcelas?.length)o.parcelas.forEach(p=>addParcRow('orccli-parc-list',p.vencimento,p.valor,p.forma,p.obs));
   openModal('modal-orcamentocli');
@@ -4190,23 +4215,23 @@ function switchItemTab(lid,tab){
   document.getElementById('itabpanel-basico-'+lid)?.classList.toggle('active',tab==='basico');
   document.getElementById('itabpanel-casa-'+lid)?.classList.toggle('active',tab==='casa');
 }
-function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,responsavel,localInstalacao,corLed,qtdBotoes,tomada){
-  // Redesenhado 2026-11-30 — o card de Interruptor Inteligente tinha vários
-  // campos (qtd, cor, botões, tomada) todos sem rótulo e amontoados, o que o
-  // próprio usuário (montando um orçamento real) achou confuso demais. Agora
-  // todo campo tem rótulo, e o Interruptor ganhou abas de verdade dentro do
-  // card ("Dados do item" / "Casa Inteligente") em vez de empilhar tudo numa
-  // seção só — pedido explícito do usuário, preferiu abas a tudo visível.
+function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,responsavel,localInstalacao,corLed,qtdBotoes,tomada,startCollapsed){
+  // Redesenhado 2026-12-02 — vários cards de item empilhados (sobretudo
+  // Interruptor repetido várias vezes) ficavam todos abertos e idênticos ao
+  // rolar a lista, o usuário descreveu como "parece carro batido". Agora cada
+  // item é uma linha de acordeão (nº, nome, qtd×valor, total) que abre só
+  // quando clicada; item recém-adicionado abre automaticamente para edição,
+  // item carregado de um orçamento/contrato existente nasce fechado.
   const lid=uid();itemLines.push(lid);
   const wrap=document.createElement('div');
   wrap.id='it-'+lid;
   wrap.dataset.tipo=tipo||'';
-  wrap.className='item-card';
+  wrap.className='item-acc'+(startCollapsed?'':' open');
 
   const dadosBasicosHtml=`
     <div>
       <label class="item-field-label" for="itn-${lid}">Descrição do item/serviço</label>
-      <input class="form-control" id="itn-${lid}" placeholder="Ex: Interruptor inteligente 4 botões" value="${esc(nome||'')}" style="margin-bottom:8px">
+      <input class="form-control" id="itn-${lid}" placeholder="Ex: Interruptor inteligente 4 botões" value="${esc(nome||'')}" style="margin-bottom:8px" oninput="_itemHeaderSync('${lid}')">
     </div>
     <div class="resp-grid-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end">
       <div><label class="item-field-label" for="itq-${lid}">Quantidade</label><input class="form-control" style="min-width:0" id="itq-${lid}" type="number" min="0" step="1" value="${qtd||1}" oninput="calcItens()"></div>
@@ -4214,12 +4239,9 @@ function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,respo
       <div><label class="item-field-label">Total</label><div id="its-${lid}" style="font-weight:700;font-size:13.5px;white-space:nowrap;min-width:84px;text-align:right;padding:9px 0">R$ 0,00</div></div>
     </div>`;
 
+  let bodyHtml;
   if(tipo==='interruptor'){
-    wrap.innerHTML=`
-      <div class="item-card-hdr">
-        <span class="item-card-tag">${ITEM_TIPO_ICON[tipo]||'📄'} ${esc(ITEM_TIPO_LABEL[tipo]||'Item avulso')}</span>
-        <button type="button" class="btn btn-danger btn-xs" onclick="removeItemRow('${lid}')" title="Remover item">✕</button>
-      </div>
+    bodyHtml=`
       <div class="item-card-tabs">
         <button type="button" id="itab-basico-${lid}" class="item-card-tab active" onclick="switchItemTab('${lid}','basico')">📝 Dados do item</button>
         <button type="button" id="itab-casa-${lid}" class="item-card-tab" onclick="switchItemTab('${lid}','casa')">🏠 Casa Inteligente</button>
@@ -4247,33 +4269,51 @@ function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,respo
             </select>
           </div>
         </div>
-      </div>
-      <input type="hidden" id="itt-${lid}" value="${esc(tipo||'')}">
-      <input type="hidden" id="itr-${lid}" value="${esc(refId||'')}">`;
+      </div>`;
   } else {
-    wrap.innerHTML=`
-      <div class="item-card-hdr">
-        <span class="item-card-tag">${ITEM_TIPO_ICON[tipo]||'📄'} ${esc(ITEM_TIPO_LABEL[tipo]||'Item avulso')}</span>
-        <button type="button" class="btn btn-danger btn-xs" onclick="removeItemRow('${lid}')" title="Remover item">✕</button>
-      </div>
-      ${dadosBasicosHtml}
-      <input type="hidden" id="itt-${lid}" value="${esc(tipo||'')}">
-      <input type="hidden" id="itr-${lid}" value="${esc(refId||'')}">`;
+    bodyHtml=dadosBasicosHtml;
   }
   if(tipo==='servico'){
-    const sub=document.createElement('div');
-    sub.className='item-card-sub';
-    sub.innerHTML=`<div class="item-card-sub-label">🔧 Execução do Serviço</div>
-    <div class="resp-grid-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
-      <div><label class="item-field-label" for="itd-${lid}">Data de execução</label><input class="form-control" style="min-width:0" id="itd-${lid}" type="date" value="${dataExecucao||''}"></div>
-      <div><label class="item-field-label" for="itp-${lid}">Equipe / Responsável</label><input class="form-control" style="min-width:0" id="itp-${lid}" placeholder="Nome" value="${esc(responsavel||'')}"></div>
+    bodyHtml+=`<div class="item-card-sub">
+      <div class="item-card-sub-label">🔧 Execução do Serviço</div>
+      <div class="resp-grid-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
+        <div><label class="item-field-label" for="itd-${lid}">Data de execução</label><input class="form-control" style="min-width:0" id="itd-${lid}" type="date" value="${dataExecucao||''}"></div>
+        <div><label class="item-field-label" for="itp-${lid}">Equipe / Responsável</label><input class="form-control" style="min-width:0" id="itp-${lid}" placeholder="Nome" value="${esc(responsavel||'')}"></div>
+      </div>
     </div>`;
-    wrap.appendChild(sub);
   }
+
+  wrap.innerHTML=`
+    <div class="item-acc-hdr" onclick="toggleItemAcc('${lid}')">
+      <span class="item-acc-chevron">▾</span>
+      <span class="item-acc-num"></span>
+      <span class="item-acc-icon" title="${esc(ITEM_TIPO_LABEL[tipo]||'Item avulso')}">${ITEM_TIPO_ICON[tipo]||'📄'}</span>
+      <span class="item-acc-name" id="ith-name-${lid}">${esc(nome||'')||'Novo item'}</span>
+      <span class="item-acc-qv" id="ith-qv-${lid}"></span>
+      <span class="item-acc-total" id="ith-tot-${lid}">R$ 0,00</span>
+      <button type="button" class="item-acc-del" onclick="event.stopPropagation();removeItemRow('${lid}')" title="Remover item">✕</button>
+    </div>
+    <div class="item-acc-body" id="itbody-${lid}">
+      ${bodyHtml}
+      <input type="hidden" id="itt-${lid}" value="${esc(tipo||'')}">
+      <input type="hidden" id="itr-${lid}" value="${esc(refId||'')}">
+    </div>`;
+
   const container=document.getElementById(containerId);
-  if(!container.querySelector('.item-card'))container.innerHTML=''; // tira a mensagem de "nenhum item" antes do 1º card real
+  if(!container.querySelector('.item-acc'))container.innerHTML=''; // tira a mensagem de "nenhum item" antes do 1º card real
   container.appendChild(wrap);
+  _renumberItemCards(containerId);
   calcItens();
+}
+function toggleItemAcc(lid){
+  document.getElementById('it-'+lid)?.classList.toggle('open');
+}
+function _itemHeaderSync(lid){
+  const nome=document.getElementById('itn-'+lid)?.value||'';
+  const nameEl=document.getElementById('ith-name-'+lid);if(nameEl)nameEl.textContent=nome||'Novo item';
+}
+function _renumberItemCards(containerId){
+  document.getElementById(containerId)?.querySelectorAll('.item-acc-num').forEach((el,idx)=>{el.textContent=idx+1;});
 }
 function removeItemRow(lid){
   const el=document.getElementById('it-'+lid);
@@ -4281,7 +4321,10 @@ function removeItemRow(lid){
   el?.remove();
   itemLines=itemLines.filter(x=>x!==lid);
   calcItens();
-  if(containerId&&!document.getElementById(containerId).children.length)_itensEmptyState(containerId);
+  if(containerId){
+    if(!document.getElementById(containerId).children.length)_itensEmptyState(containerId);
+    else _renumberItemCards(containerId);
+  }
 }
 // Antes todo orçamento/contrato novo já nascia com uma linha "Item Avulso" em
 // branco pré-criada — o usuário via isso como "lixo" misturado com os itens
@@ -4298,6 +4341,8 @@ function calcItens(){
     const v=Number(document.getElementById('itv-'+lid)?.value)||0;
     const sub=q*v;tot+=sub;
     const el=document.getElementById('its-'+lid);if(el)el.textContent=fmtR(sub);
+    const qv=document.getElementById('ith-qv-'+lid);if(qv)qv.textContent=q+'× '+fmtR(v);
+    const th=document.getElementById('ith-tot-'+lid);if(th)th.textContent=fmtR(sub);
   });
   const ov=document.getElementById('orccli-total-view');if(ov)ov.textContent=fmtR(tot);
   const cv=document.getElementById('ctr-total-view');if(cv)cv.textContent=fmtR(tot);
@@ -5000,7 +5045,7 @@ function openModalContrato(id){
   document.getElementById('ctr-lancar').value='sim';
   document.getElementById('ctr-obs').value=c.observacoes||'';
   if(!c.dias)calcDiasLocacao();
-  if(c.itens?.length)c.itens.forEach(i=>addItemRow('ctr-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada));
+  if(c.itens?.length)c.itens.forEach(i=>addItemRow('ctr-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true));
   else _itensEmptyState('ctr-itens-list');
   if(c.parcelas?.length)c.parcelas.forEach(p=>addParcRow('ctr-parc-list',p.vencimento,p.valor,p.forma,p.obs));
   openModal('modal-contrato');
@@ -5080,7 +5125,7 @@ function gerarContratoDeOrcamento(id){
   document.getElementById('ctr-lancar').value='sim';
   document.getElementById('ctr-obs').value=o.observacoes||'';
   calcDiasLocacao();
-  if(o.itens?.length)o.itens.forEach(i=>addItemRow('ctr-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada));
+  if(o.itens?.length)o.itens.forEach(i=>addItemRow('ctr-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true));
   else _itensEmptyState('ctr-itens-list');
   if(o.parcelas?.length)o.parcelas.forEach(p=>addParcRow('ctr-parc-list',p.vencimento,p.valor,p.forma,p.obs));
   closeModal('modal-orcamentocli');
