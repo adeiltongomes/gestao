@@ -31,7 +31,6 @@ setInterval(_checkFreshBuild,60000);
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <style>
 /* ═══════════════════════════ DESIGN SYSTEM ═══════════════════════════ */
 :root{
@@ -2208,12 +2207,6 @@ const FIREBASE_CONFIG={
 };
 firebase.initializeApp(FIREBASE_CONFIG);
 const _fsdb=firebase.firestore();
-// Fotos de item NUNCA vão como base64 dentro do documento do orçamento —
-// orçamentoscli é 1 doc Firestore pra TODOS os orçamentos (array no campo
-// `value`), e o limite é 1MB total pro documento inteiro (foi exatamente
-// isso que estourou com `transacoes` em 2026-11-24, ver nota acima). Fotos
-// vão pro Firebase Storage; o item guarda só a URL (poucos bytes).
-const _fsstorage=firebase.storage();
 // `transacoes` guardava o array inteiro num único documento, igual toda
 // tabela aqui — mas em 2026-11-24, importando o contas a pagar (2200+
 // lançamentos), o array estourou o limite de 1MB por documento do Firestore
@@ -4338,12 +4331,14 @@ function _itemHeaderSync(lid){
   const nome=document.getElementById('itn-'+lid)?.value||'';
   const nameEl=document.getElementById('ith-name-'+lid);if(nameEl)nameEl.textContent=nome||'Novo item';
 }
-// Foto do item NUNCA vai como base64 dentro do documento do orçamento (ver
-// nota em _fsstorage acima) — sobe pro Firebase Storage comprimida e só a
-// URL fica salva no item. Comprime no client (canvas) antes de subir pra não
-// mandar fotos de celular de vários MB: o PDF/impressão só precisa de uma
-// miniatura, não da foto original em resolução total.
-function _compressImageToBlob(file,maxW,quality){
+// Foto do item vai como base64 dentro do próprio item (igual a logomarca da
+// empresa) — Firebase Storage exigiria o projeto estar no plano pago Blaze
+// (pré-pagamento de R$200 pedido pelo próprio Google), e o usuário recusou
+// por querer tudo gratuito (2026-12-02). Pra não estourar o limite de 1MB do
+// documento Firestore (orcamentoscli guarda TODOS os orçamentos num doc só),
+// a imagem é comprimida bem pequena (máx. 360px, qualidade baixa) antes de
+// virar base64 — cada foto fica em geral uns 15-30KB.
+function _compressImageToDataUrl(file,maxW,quality){
   return new Promise((resolve,reject)=>{
     const url=URL.createObjectURL(file);
     const img=new Image();
@@ -4353,7 +4348,7 @@ function _compressImageToBlob(file,maxW,quality){
       const w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale));
       const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
       canvas.getContext('2d').drawImage(img,0,0,w,h);
-      canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Falha ao processar imagem')),'image/jpeg',quality);
+      resolve(canvas.toDataURL('image/jpeg',quality));
     };
     img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Arquivo de imagem inválido'));};
     img.src=url;
@@ -4365,14 +4360,11 @@ function _uploadItemFoto(lid,file){
   if(file.size>8*1024*1024){toast('Imagem muito grande (máx. 8MB)','error');return;}
   const thumb=document.getElementById('itfoto-thumb-'+lid);
   if(thumb)thumb.innerHTML='<span class="itfoto-icon">⏳</span>';
-  _compressImageToBlob(file,640,0.72).then(blob=>{
-    const path='item-fotos/'+lid+'-'+Date.now()+'.jpg';
-    return _fsstorage.ref(path).put(blob).then(snap=>snap.ref.getDownloadURL());
-  }).then(url=>{
-    _applyItemFoto(lid,url);
+  _compressImageToDataUrl(file,360,0.55).then(dataUrl=>{
+    _applyItemFoto(lid,dataUrl);
   }).catch(e=>{
     console.error(e);
-    toast('Falha ao enviar foto: '+(e.message||e),'error');
+    toast('Falha ao processar foto: '+(e.message||e),'error');
     if(thumb)thumb.innerHTML='<span class="itfoto-icon">📷</span>';
   });
 }
