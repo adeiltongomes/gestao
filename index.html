@@ -513,6 +513,11 @@ thead th.r{text-align:right}
   border-top:1px solid var(--border);
 }
 .form-sec-title:first-child{margin-top:0;padding-top:0;border-top:none}
+.form-card{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.form-card:last-child{margin-bottom:0}
+.form-card-title{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:var(--text-mid);letter-spacing:.08em;text-transform:uppercase;margin-bottom:15px}
+.form-card-title .ico{font-size:14px;line-height:1}
+.form-card .form-control{background:var(--surface)}
 .item-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;box-shadow:var(--shadow-sm)}
 .item-card+.item-card{margin-top:12px}
 .item-card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;padding-bottom:9px;border-bottom:1px solid var(--border)}
@@ -1807,45 +1812,50 @@ thead th.r{text-align:right}
     <div class="modal-body">
       <input type="hidden" id="orccli-id">
       <input type="hidden" id="orccli-numero">
-      <div class="form-sec-title">Cliente</div>
-      <div class="form-row">
-        <div class="form-group"><label class="form-label">Cliente *</label>
-          <div style="display:flex;gap:6px">
-            <select class="form-control" id="orccli-cliente" style="flex:1"></select>
-            <button type="button" class="btn btn-ghost btn-sm" title="Cadastrar novo cliente" onclick="quickNovoCliente('orccli-cliente')">+</button>
+      <div class="form-card">
+        <div class="form-card-title"><span class="ico">👤</span>Cliente</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Cliente *</label>
+            <div style="display:flex;gap:6px">
+              <select class="form-control" id="orccli-cliente" style="flex:1"></select>
+              <button type="button" class="btn btn-ghost btn-sm" title="Cadastrar novo cliente" onclick="quickNovoCliente('orccli-cliente')">+</button>
+            </div>
           </div>
+          <div class="form-group"><label class="form-label">Nº Orçamento</label><input class="form-control" id="orccli-numero-view" disabled></div>
         </div>
-        <div class="form-group"><label class="form-label">Nº Orçamento</label><input class="form-control" id="orccli-numero-view" disabled></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Descrição / Título</label><input class="form-control" id="orccli-desc" placeholder="Ex: Locação de equipamentos — Evento X"></div>
+          <div class="form-group"><label class="form-label">Job</label><input class="form-control" id="orccli-job" placeholder="Nome do job/evento"></div>
+        </div>
       </div>
-      <div class="form-row">
-        <div class="form-group"><label class="form-label">Descrição / Título</label><input class="form-control" id="orccli-desc" placeholder="Ex: Locação de equipamentos — Evento X"></div>
-        <div class="form-group"><label class="form-label">Job</label><input class="form-control" id="orccli-job" placeholder="Nome do job/evento"></div>
+      <div class="form-card">
+        <div class="form-card-title"><span class="ico">📍</span>Detalhes do Evento</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Aos cuidados de</label><input class="form-control" id="orccli-cuidados" placeholder="Contato do cliente"></div>
+          <div class="form-group"><label class="form-label">Praça</label><input class="form-control" id="orccli-praca" placeholder="Ex: São Paulo / nome do local"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Local de Entrega / Endereço do Evento</label><input class="form-control" id="orccli-local" placeholder="Endereço completo do evento"></div>
+        <div class="form-row-3">
+          <div class="form-group" style="margin-bottom:0"><label class="form-label">Validade da Proposta (dias)</label><input class="form-control" id="orccli-validade" type="number" min="1" value="1"></div>
+        </div>
       </div>
-      <div class="form-sec-title">Detalhes do Evento</div>
-      <div class="form-row">
-        <div class="form-group"><label class="form-label">Aos cuidados de</label><input class="form-control" id="orccli-cuidados" placeholder="Contato do cliente"></div>
-        <div class="form-group"><label class="form-label">Praça</label><input class="form-control" id="orccli-praca" placeholder="Ex: São Paulo / nome do local"></div>
+      <div class="form-card" id="orccli-datas-section">
+        <div class="form-card-title"><span class="ico">📅</span><span id="orccli-datas-titulo">Datas</span></div>
+        <div class="form-row-3">
+          <div class="form-group"><label class="form-label">Data Início *</label><input class="form-control" id="orccli-inicio" type="date" onchange="calcItens()"></div>
+          <div class="form-group"><label class="form-label">Data Fim *</label><input class="form-control" id="orccli-fim" type="date" onchange="calcItens()"></div>
+          <div class="form-group"><label class="form-label">Previsão de Entrega</label><input class="form-control" id="orccli-entrega" type="date"></div>
+        </div>
+        <div class="dias-locacao-badge" id="orccli-dias-badge">📅 <span id="orccli-dias-label">Dias de locação</span>: <strong id="orccli-dias-val">—</strong></div>
+        <div class="form-row-3" style="margin-top:15px">
+          <div class="form-group"><label class="form-label">Devolução</label><input class="form-control" id="orccli-devolucao" type="date"></div>
+          <div class="form-group" id="orccli-fg-montagem"><label class="form-label">Montagem</label><input class="form-control" id="orccli-montagem" placeholder="Ex: 23/09 / 24/09"></div>
+          <div class="form-group" id="orccli-fg-desmontagem"><label class="form-label">Desmontagem</label><input class="form-control" id="orccli-desmontagem" placeholder="Ex: 29/09 / 30/09"></div>
+        </div>
       </div>
-      <div class="form-group"><label class="form-label">Local de Entrega / Endereço do Evento</label><input class="form-control" id="orccli-local" placeholder="Endereço completo do evento"></div>
-      <div id="orccli-datas-section">
-      <div class="form-sec-title" id="orccli-datas-titulo">Datas</div>
-      <div class="form-row-3">
-        <div class="form-group"><label class="form-label">Data Início *</label><input class="form-control" id="orccli-inicio" type="date" onchange="calcItens()"></div>
-        <div class="form-group"><label class="form-label">Data Fim *</label><input class="form-control" id="orccli-fim" type="date" onchange="calcItens()"></div>
-        <div class="form-group"><label class="form-label">Previsão de Entrega</label><input class="form-control" id="orccli-entrega" type="date"></div>
-      </div>
-      <div class="dias-locacao-badge" id="orccli-dias-badge">📅 <span id="orccli-dias-label">Dias de locação</span>: <strong id="orccli-dias-val">—</strong></div>
-      <div class="form-row-3">
-        <div class="form-group"><label class="form-label">Devolução</label><input class="form-control" id="orccli-devolucao" type="date"></div>
-        <div class="form-group" id="orccli-fg-montagem"><label class="form-label">Montagem</label><input class="form-control" id="orccli-montagem" placeholder="Ex: 23/09 / 24/09"></div>
-        <div class="form-group" id="orccli-fg-desmontagem"><label class="form-label">Desmontagem</label><input class="form-control" id="orccli-desmontagem" placeholder="Ex: 29/09 / 30/09"></div>
-      </div>
-      </div>
-      <div class="form-row-3">
-        <div class="form-group"><label class="form-label">Validade da Proposta (dias)</label><input class="form-control" id="orccli-validade" type="number" min="1" value="1"></div>
-      </div>
-      <div class="form-sec-title">Itens / Serviços</div>
-      <div class="form-group">
+      <div class="form-card">
+        <div class="form-card-title"><span class="ico">🧾</span>Itens / Serviços</div>
+        <div class="form-group" style="margin-bottom:0">
         <div class="itadd-row">
           <label class="item-field-label">Adicionar item já cadastrado</label>
           <div class="qp-wrap">
@@ -1864,50 +1874,59 @@ thead th.r{text-align:right}
           </div>
           <button type="button" class="btn btn-ghost btn-sm hidden" id="orccli-outrotipo-btn" style="margin-top:6px;align-self:flex-start" onclick="mostrarTodosTiposItem('orccli')">+ outro tipo de item</button>
         </div>
-        <div id="orccli-itens-list" style="display:flex;flex-direction:column;gap:10px;padding:10px;background:var(--surface-2);border-radius:8px;border:1.5px solid var(--border)"></div>
+        <div id="orccli-itens-list" style="display:flex;flex-direction:column;gap:10px;padding:10px;background:var(--surface-3);border-radius:8px;border:1.5px solid var(--border)"></div>
         <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="addItemRow('orccli-itens-list')">+ Adicionar Item em Branco</button>
         <div style="text-align:right;margin-top:8px;font-weight:800;font-size:19px;color:var(--emerald-text)">Total: <span id="orccli-total-view">R$ 0,00</span></div>
-      </div>
-      <div class="form-sec-title">Pagamento</div>
-      <div class="form-row">
-        <div class="form-group"><label class="form-label">Forma de Pagamento</label>
-          <select class="form-control" id="orccli-pagamento" onchange="toggleOrcParc()">
-            <option value="avista">À Vista</option>
-            <option value="parcelado">Parcelado</option>
-          </select>
         </div>
-        <div class="form-group">
-          <label class="form-label">Parcelas</label>
-          <div style="display:flex;gap:6px">
-            <input class="form-control" id="orccli-parcelas" type="number" min="1" max="60" value="1" style="width:80px">
-            <button type="button" class="btn btn-ghost btn-sm" style="flex:1" onclick="gerarParcelasAuto('orccli-parc-list',Number(document.getElementById('orccli-parcelas').value)||1,document.getElementById('orccli-fim').value,calcItens()+_freteValor('orccli'))">↻ Gerar Parcelas</button>
+      </div>
+      <div class="form-card">
+        <div class="form-card-title"><span class="ico">💳</span>Pagamento</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Forma de Pagamento</label>
+            <select class="form-control" id="orccli-pagamento" onchange="toggleOrcParc()">
+              <option value="avista">À Vista</option>
+              <option value="parcelado">Parcelado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Parcelas</label>
+            <div style="display:flex;gap:6px">
+              <input class="form-control" id="orccli-parcelas" type="number" min="1" max="60" value="1" style="width:80px">
+              <button type="button" class="btn btn-ghost btn-sm" style="flex:1" onclick="gerarParcelasAuto('orccli-parc-list',Number(document.getElementById('orccli-parcelas').value)||1,document.getElementById('orccli-fim').value,calcItens()+_freteValor('orccli'))">↻ Gerar Parcelas</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Dados do Pagamento</label>
+          <div id="orccli-parc-list" style="display:flex;flex-direction:column;gap:10px;max-height:380px;overflow-y:auto;padding:10px;background:var(--surface-3);border-radius:8px;border:1.5px solid var(--border)"></div>
+          <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="addParcRow('orccli-parc-list')">+ Adicionar Parcela</button>
+        </div>
+      </div>
+      <div class="form-card">
+        <div class="form-card-title"><span class="ico">🚚</span>Frete</div>
+        <div class="form-row" style="margin-bottom:0">
+          <div class="form-group" style="margin-bottom:0"><label class="form-label">Valor de Envio (R$)</label>
+            <input class="form-control" id="orccli-frete-envio" type="number" min="0" step="0.01" placeholder="0,00 (deixe vazio se não houver)" oninput="calcItens()">
+          </div>
+          <div class="form-group" style="margin-bottom:0"><label class="form-label">Valor de Retirada (R$)</label>
+            <input class="form-control" id="orccli-frete-retirada" type="number" min="0" step="0.01" placeholder="0,00 (deixe vazio se não houver)" oninput="calcItens()">
           </div>
         </div>
       </div>
-      <div class="form-group">
-        <label class="form-label">Dados do Pagamento</label>
-        <div id="orccli-parc-list" style="display:flex;flex-direction:column;gap:10px;max-height:380px;overflow-y:auto;padding:10px;background:var(--surface-2);border-radius:8px;border:1.5px solid var(--border)"></div>
-        <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="addParcRow('orccli-parc-list')">+ Adicionar Parcela</button>
-      </div>
-      <div class="form-sec-title">Frete</div>
-      <div class="form-row">
-        <div class="form-group"><label class="form-label">Valor de Envio (R$)</label>
-          <input class="form-control" id="orccli-frete-envio" type="number" min="0" step="0.01" placeholder="0,00 (deixe vazio se não houver)" oninput="calcItens()">
+      <div class="form-card">
+        <div class="form-card-title"><span class="ico">📋</span>Outras Informações</div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Transportadora</label><input class="form-control" id="orccli-transportadora" value="Accert tech"></div>
+          <div class="form-group"><label class="form-label">Status</label>
+            <select class="form-control" id="orccli-status">
+              <option value="pendente">Pendente (aguardando aprovação)</option>
+              <option value="aprovado">Aprovado</option>
+              <option value="recusado">Recusado</option>
+            </select>
+          </div>
         </div>
-        <div class="form-group"><label class="form-label">Valor de Retirada (R$)</label>
-          <input class="form-control" id="orccli-frete-retirada" type="number" min="0" step="0.01" placeholder="0,00 (deixe vazio se não houver)" oninput="calcItens()">
-        </div>
+        <div class="form-group" style="margin-bottom:0"><label class="form-label">Observações</label><textarea class="form-control" id="orccli-obs" rows="2"></textarea></div>
       </div>
-      <div class="form-sec-title">Outras Informações</div>
-      <div class="form-group"><label class="form-label">Transportadora</label><input class="form-control" id="orccli-transportadora" value="Accert tech"></div>
-      <div class="form-group"><label class="form-label">Status</label>
-        <select class="form-control" id="orccli-status">
-          <option value="pendente">Pendente (aguardando aprovação)</option>
-          <option value="aprovado">Aprovado</option>
-          <option value="recusado">Recusado</option>
-        </select>
-      </div>
-      <div class="form-group"><label class="form-label">Observações</label><textarea class="form-control" id="orccli-obs" rows="2"></textarea></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-orcamentocli')">Cancelar</button>
