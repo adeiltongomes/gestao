@@ -1864,15 +1864,19 @@ thead th.r{text-align:right}
           </div>
         </div>
         <div class="itadd-row">
-          <label class="item-field-label">Ou cadastre um novo e já adicione</label>
-          <div style="display:flex;gap:6px;flex-wrap:wrap" id="orccli-novoitem-botoes">
-            <button type="button" class="btn btn-ghost btn-sm btn-tag-blue" data-cat="locacao" title="Cadastrar novo equipamento" onclick="quickNovoEquipamento('orccli-itens-list')">💻 Equip.</button>
-            <button type="button" class="btn btn-ghost btn-sm btn-tag-purple" data-cat="locacao" title="Cadastrar novo item de estoque" onclick="quickNovoEstoque('orccli-itens-list')">📦 Estoque</button>
-            <button type="button" class="btn btn-ghost btn-sm btn-tag-amber" data-cat="montagem" title="Cadastrar nova estrutura" onclick="quickNovoEstrutura('orccli-itens-list')">🏗 Estrutura</button>
-            <button type="button" class="btn btn-ghost btn-sm btn-tag-emerald" data-cat="montagem" title="Cadastrar novo serviço" onclick="quickNovoServico('orccli-itens-list')">🔧 Serviço</button>
-            <button type="button" class="btn btn-ghost btn-sm btn-tag-red" data-cat="automacao" title="Cadastrar novo interruptor inteligente" onclick="quickNovoInterruptor('orccli-itens-list')">🔌 Interruptor</button>
+          <div class="qp-wrap">
+            <button type="button" class="btn btn-ghost qp-btn" onclick="toggleNovoItemPanel('orccli')">+ Cadastrar novo item e já adicionar <span class="qp-caret">▾</span></button>
+            <div class="qp-panel hidden" id="orccli-novoitem-panel" style="padding:10px">
+              <div style="display:flex;gap:6px;flex-wrap:wrap" id="orccli-novoitem-botoes">
+                <button type="button" class="btn btn-ghost btn-sm btn-tag-blue" data-cat="locacao" title="Cadastrar novo equipamento" onclick="quickNovoEquipamento('orccli-itens-list')">💻 Equip.</button>
+                <button type="button" class="btn btn-ghost btn-sm btn-tag-purple" data-cat="locacao" title="Cadastrar novo item de estoque" onclick="quickNovoEstoque('orccli-itens-list')">📦 Estoque</button>
+                <button type="button" class="btn btn-ghost btn-sm btn-tag-amber" data-cat="montagem" title="Cadastrar nova estrutura" onclick="quickNovoEstrutura('orccli-itens-list')">🏗 Estrutura</button>
+                <button type="button" class="btn btn-ghost btn-sm btn-tag-emerald" data-cat="montagem" title="Cadastrar novo serviço" onclick="quickNovoServico('orccli-itens-list')">🔧 Serviço</button>
+                <button type="button" class="btn btn-ghost btn-sm btn-tag-red" data-cat="automacao" title="Cadastrar novo interruptor inteligente" onclick="quickNovoInterruptor('orccli-itens-list')">🔌 Interruptor</button>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="orccli-outrotipo-btn" style="margin-top:8px" onclick="mostrarTodosTiposItem('orccli')">+ outro tipo de item</button>
+            </div>
           </div>
-          <button type="button" class="btn btn-ghost btn-sm hidden" id="orccli-outrotipo-btn" style="margin-top:6px;align-self:flex-start" onclick="mostrarTodosTiposItem('orccli')">+ outro tipo de item</button>
         </div>
         <div id="orccli-itens-list" style="display:flex;flex-direction:column;gap:10px;padding:10px;background:var(--surface-3);border-radius:8px;border:1.5px solid var(--border)"></div>
         <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="addItemRow('orccli-itens-list')">+ Adicionar Item em Branco</button>
@@ -4191,6 +4195,12 @@ function _quickPickPanelHtml(prefix){
     items.forEach(it=>{html+=`<div class="qp-item" onclick="_quickPickSelect('${prefix}','${it.val}')">${esc(it.label)}</div>`;});
   });
   return html||'<div class="qp-empty">Nenhum cadastro encontrado — cadastre em Equipamentos, Estoque, Estruturas, Serviços ou Interruptores</div>';
+}
+function toggleNovoItemPanel(prefix){
+  const panel=document.getElementById(prefix+'-novoitem-panel');
+  const wasOpen=!panel.classList.contains('hidden');
+  document.querySelectorAll('.qp-panel').forEach(p=>p.classList.add('hidden'));
+  if(!wasOpen)panel.classList.remove('hidden');
 }
 function toggleQuickPick(prefix){
   const panel=document.getElementById(prefix+'-quickpick-panel');
