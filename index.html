@@ -1869,15 +1869,11 @@ thead th.r{text-align:right}
       </div>
       <div class="form-sec-title">Frete</div>
       <div class="form-row">
-        <div class="form-group"><label class="form-label">Entrega</label>
-          <select class="form-control" id="orccli-frete-tipo" onchange="toggleFreteValor('orccli');calcItens()">
-            <option value="retirada">Retirada no local</option>
-            <option value="frete">Frete (envio)</option>
-          </select>
+        <div class="form-group"><label class="form-label">Valor de Envio (R$)</label>
+          <input class="form-control" id="orccli-frete-envio" type="number" min="0" step="0.01" placeholder="0,00 (deixe vazio se não houver)" oninput="calcItens()">
         </div>
-        <div class="form-group hidden" id="orccli-frete-valor-wrap">
-          <label class="form-label">Valor do Frete (R$)</label>
-          <input class="form-control" id="orccli-frete-valor" type="number" min="0" step="0.01" placeholder="0,00" oninput="calcItens()">
+        <div class="form-group"><label class="form-label">Valor de Retirada (R$)</label>
+          <input class="form-control" id="orccli-frete-retirada" type="number" min="0" step="0.01" placeholder="0,00 (deixe vazio se não houver)" oninput="calcItens()">
         </div>
       </div>
       <div class="form-sec-title">Outras Informações</div>
@@ -4198,9 +4194,8 @@ function openModalOrcamentoCli(id){
   document.getElementById('orccli-transportadora').value=o.transportadora||'Accert tech';
   document.getElementById('orccli-status').value=o.status||'pendente';
   document.getElementById('orccli-obs').value=o.observacoes||'';
-  document.getElementById('orccli-frete-tipo').value=o.tipoEntrega||'retirada';
-  document.getElementById('orccli-frete-valor').value=o.valorFrete||'';
-  toggleFreteValor('orccli');
+  document.getElementById('orccli-frete-envio').value=o.valorEnvio||'';
+  document.getElementById('orccli-frete-retirada').value=o.valorRetirada||'';
   toggleOrcParc();
   if(o.itens?.length)o.itens.forEach(i=>addItemRow('orccli-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true,i.foto,i.diasLocacao,i.chipDados));
   else _itensEmptyState('orccli-itens-list');
@@ -4221,9 +4216,8 @@ function saveOrcamentoCli(){
   if(!inicio||!fim){toast('Informe as datas','error');return;}
   const itens=collectItens();
   if(!itens.length){toast('Adicione ao menos um item','error');return;}
-  const tipoEntrega=document.getElementById('orccli-frete-tipo').value||'retirada';
-  const valorFrete=_freteValor('orccli');
-  const valorTotal=itens.reduce((s,i)=>s+i.qtd*i.valorUnit*(i.diasLocacao||1),0)+valorFrete;
+  const{envio:valorEnvio,retirada:valorRetirada}=_freteValores('orccli');
+  const valorTotal=itens.reduce((s,i)=>s+i.qtd*i.valorUnit*(i.diasLocacao||1),0)+valorEnvio+valorRetirada;
   const pagamento=document.getElementById('orccli-pagamento').value;
   const numParcelas=pagamento==='parcelado'?Number(document.getElementById('orccli-parcelas').value)||2:1;
   const parcelas=collectParcelas();
@@ -4244,7 +4238,7 @@ function saveOrcamentoCli(){
     desmontagem:document.getElementById('orccli-desmontagem').value,
     validade:Number(document.getElementById('orccli-validade').value)||1,
     itens,valorTotal,pagamento,numParcelas,parcelas,
-    tipoEntrega,valorFrete,
+    valorEnvio,valorRetirada,
     transportadora:document.getElementById('orccli-transportadora').value,
     status:document.getElementById('orccli-status').value,
     observacoes:document.getElementById('orccli-obs').value,
@@ -4569,16 +4563,19 @@ function _itemContainerId(lid){
   return document.getElementById('it-'+lid)?.closest('[id$="-itens-list"]')?.id||'orccli-itens-list';
 }
 // Frete é só do Orçamento (pedido do usuário 2026-12-03 — AccertTech também
-// loca equipamento e precisa cobrar frete/retirada na proposta). "Retirada no
-// local" = sem custo; "Frete (envio)" mostra o campo de valor e soma no total.
-function toggleFreteValor(prefix){
-  const tipo=document.getElementById(prefix+'-frete-tipo')?.value||'retirada';
-  const wrap=document.getElementById(prefix+'-frete-valor-wrap');
-  if(wrap)wrap.classList.toggle('hidden',tipo!=='frete');
+// loca equipamento e precisa cobrar frete/retirada na proposta). Envio e
+// Retirada são dois valores INDEPENDENTES (não é "um ou outro") — ex: cobra
+// pra entregar o equipamento E pra buscar de volta no fim da locação. Os dois
+// somam no total quando preenchidos; em branco/0 não aparece na impressão.
+function _freteValores(prefix){
+  return {
+    envio:Number(document.getElementById(prefix+'-frete-envio')?.value)||0,
+    retirada:Number(document.getElementById(prefix+'-frete-retirada')?.value)||0,
+  };
 }
 function _freteValor(prefix){
-  const tipo=document.getElementById(prefix+'-frete-tipo')?.value||'retirada';
-  return tipo==='frete'?(Number(document.getElementById(prefix+'-frete-valor')?.value)||0):0;
+  const f=_freteValores(prefix);
+  return f.envio+f.retirada;
 }
 function calcItens(){
   let tot=0;
@@ -5167,8 +5164,20 @@ function _gcFooterHtml(emp){
 function _gcOrcamentoBodyHtml(o,cli,emp){
   const dias=_gcDias(o.inicio,o.fim);
   const cel=_gcCel;
-  const comFrete=o.tipoEntrega==='frete';
+  const valorEnvio=Number(o.valorEnvio||0),valorRetirada=Number(o.valorRetirada||0);
+  const temFrete=valorEnvio>0||valorRetirada>0;
   const itensSum=(o.itens||[]).reduce((s,i)=>s+i.qtd*i.valorUnit*(i.diasLocacao||1),0);
+  // Envio e Retirada são dois valores independentes (pode cobrar só um, os
+  // dois, ou nenhum) — mostrados em linhas separadas e claras pro cliente, não
+  // escondidos dentro do total dos itens. Pedido do usuário 2026-12-03.
+  const freteLinhasHtml=temFrete?`<div class="gc-totalbar" style="flex-direction:column;gap:4px;align-items:stretch">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:#555">
+        <span>Subtotal dos Serviços</span><span>${fmtR(itensSum)}</span>
+      </div>
+      ${valorEnvio>0?`<div style="display:flex;justify-content:space-between;font-size:11px;color:#555"><span>Frete de Envio</span><span>${fmtR(valorEnvio)}</span></div>`:''}
+      ${valorRetirada>0?`<div style="display:flex;justify-content:space-between;font-size:11px;color:#555"><span>Frete de Retirada</span><span>${fmtR(valorRetirada)}</span></div>`:''}
+      <div style="display:flex;justify-content:space-between;border-top:1px solid #ccc;padding-top:5px;margin-top:2px"><b>Total Geral</b><b>${fmtR(itensSum+valorEnvio+valorRetirada)}</b></div>
+    </div>`:'';
   return `${_gcHeaderHtml(emp,'ORÇAMENTO',o.numero,o.criado?o.criado.slice(0,10):today(),o.cuidados)}
   <div class="gc-aviso">Antes de assinar a proposta, solicitamos que verifique atentamente todas as informações e confirme se estão de acordo com o que foi solicitado e previamente acordado.</div>
   <div class="gc-resumo"><div>VALIDADE DA PROPOSTA: ${esc(String(o.validade||1))}</div><div>PREVISÃO DE ENTREGA: ${fmtD(o.entrega)}</div></div>
@@ -5176,12 +5185,12 @@ function _gcOrcamentoBodyHtml(o,cli,emp){
     ${cel('Local de entrega',o.local)}${cel('Início',fmtD(o.inicio))}
     ${cel('Devolução',fmtD(o.devolucao))}${cel('Término',fmtD(o.fim))}
     ${cel('Dias de locação',dias!=null?String(dias).padStart(2,'0'):'—')}${cel('Job',o.job)}
-    ${cel('Praça',o.praca)}${cel('Entrega',comFrete?'Frete (envio)':'Retirada no local')}
-    ${o.montagem?cel('Dta. Montagem',o.montagem):''}${o.desmontagem?cel('Dta. Desmontagem',o.desmontagem,true):''}
+    ${cel('Praça',o.praca)}${o.montagem?cel('Dta. Montagem',o.montagem):''}
+    ${o.desmontagem?cel('Dta. Desmontagem',o.desmontagem,true):''}
   </div>
   ${_gcClienteGridHtml(cli)}
-  ${_gcItensTableHtml(o.itens,itensSum,'Serviços',comFrete?'Subtotal dos Serviços':'Total')}
-  ${comFrete?`<div class="gc-totalbar"><div>Frete: ${fmtR(o.valorFrete||0)}</div><div><b>Total Geral: ${fmtR(itensSum+Number(o.valorFrete||0))}</b></div></div>`:''}
+  ${_gcItensTableHtml(o.itens,itensSum,'Serviços',temFrete?'Subtotal dos Serviços':'Total')}
+  ${freteLinhasHtml}
   ${_gcParcelasTableHtml(o.parcelas)}
   ${o.transportadora?`<div class="gc-sectitle">Transportadora</div><div class="gc-plain">${esc(o.transportadora)}</div>`:''}`;
 }
