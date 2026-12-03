@@ -95,7 +95,7 @@ setInterval(_checkFreshBuild,60000);
    acidental — cada view deve se comportar como um painel fixo, só o
    conteúdo interno (listas, tabelas) rola verticalmente quando precisa. */
 html,body{overflow-x:hidden;overscroll-behavior:none;touch-action:pan-y;height:100%}
-body{font-family:var(--font-body);background:var(--bg);color:var(--text);font-size:13.5px;min-height:100vh;-webkit-font-smoothing:antialiased;zoom:1.28}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);font-size:13.5px;min-height:100vh;-webkit-font-smoothing:antialiased;zoom:1.18}
 strong{font-variant-numeric:tabular-nums}
 .hidden{display:none!important}
 
@@ -258,7 +258,7 @@ strong{font-variant-numeric:tabular-nums}
   border:1px solid var(--border);
 }
 .btn-ghost:hover{background:var(--surface-2);color:var(--text);border-color:var(--border-2)}
-.btn-sm{padding:5px 10px;font-size:11px}
+.btn-sm{padding:4px 8px;font-size:10px}
 .btn-xs{
   padding:0;width:28px;height:28px;border-radius:7px;
   font-size:13px;justify-content:center;
@@ -457,7 +457,7 @@ tbody tr:last-child td{border-bottom:none}
 tbody tr:hover{background:var(--surface-2)}
 tbody tr.fin-e:hover{background:rgba(52,211,153,.06)}
 tbody tr.fin-s:hover{background:rgba(248,113,113,.06)}
-.td-actions{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.td-actions{display:flex;gap:5px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
 .td-actions>:last-child:not(:only-child){margin-left:4px;padding-left:10px;border-left:1px solid var(--border)}
 .r{text-align:right}
 thead th.r{text-align:right}
