@@ -6048,8 +6048,17 @@ function doLogin(){
 function logout(){
   firebase.auth().signOut().finally(()=>location.reload());
 }
+// Link público (?orc=/?fat=) NUNCA pode mostrar o app interno por baixo —
+// mesmo que quem abriu o link esteja com sessão de admin ativa no mesmo
+// navegador (achado real do usuário 2026-12-03: abriu o link da proposta e
+// apareceu o Dashboard inteiro, com Receitas/Despesas reais, embaixo). Checa
+// a URL direto aqui (não depende de nenhuma const declarada depois).
+function _ehLinkPublico(){
+  const p=new URLSearchParams(location.search);
+  return !!(p.get('orc')||p.get('fat'));
+}
 firebase.auth().onAuthStateChanged((user)=>{
-  if(user){
+  if(user&&!_ehLinkPublico()){
     document.getElementById('login-ov').style.display='none';
     document.getElementById('app').classList.remove('hidden');
     initApp();
