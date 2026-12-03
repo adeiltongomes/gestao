@@ -1827,17 +1827,19 @@ thead th.r{text-align:right}
         <div class="form-group"><label class="form-label">Praça</label><input class="form-control" id="orccli-praca" placeholder="Ex: São Paulo / nome do local"></div>
       </div>
       <div class="form-group"><label class="form-label">Local de Entrega / Endereço do Evento</label><input class="form-control" id="orccli-local" placeholder="Endereço completo do evento"></div>
-      <div class="form-sec-title">Datas</div>
+      <div id="orccli-datas-section">
+      <div class="form-sec-title" id="orccli-datas-titulo">Datas</div>
       <div class="form-row-3">
         <div class="form-group"><label class="form-label">Data Início *</label><input class="form-control" id="orccli-inicio" type="date" onchange="calcItens()"></div>
         <div class="form-group"><label class="form-label">Data Fim *</label><input class="form-control" id="orccli-fim" type="date" onchange="calcItens()"></div>
         <div class="form-group"><label class="form-label">Previsão de Entrega</label><input class="form-control" id="orccli-entrega" type="date"></div>
       </div>
-      <div class="dias-locacao-badge" id="orccli-dias-badge">📅 Dias de locação: <strong id="orccli-dias-val">—</strong></div>
+      <div class="dias-locacao-badge" id="orccli-dias-badge">📅 <span id="orccli-dias-label">Dias de locação</span>: <strong id="orccli-dias-val">—</strong></div>
       <div class="form-row-3">
         <div class="form-group"><label class="form-label">Devolução</label><input class="form-control" id="orccli-devolucao" type="date"></div>
-        <div class="form-group"><label class="form-label">Montagem</label><input class="form-control" id="orccli-montagem" placeholder="Ex: 23/09 / 24/09"></div>
-        <div class="form-group"><label class="form-label">Desmontagem</label><input class="form-control" id="orccli-desmontagem" placeholder="Ex: 29/09 / 30/09"></div>
+        <div class="form-group" id="orccli-fg-montagem"><label class="form-label">Montagem</label><input class="form-control" id="orccli-montagem" placeholder="Ex: 23/09 / 24/09"></div>
+        <div class="form-group" id="orccli-fg-desmontagem"><label class="form-label">Desmontagem</label><input class="form-control" id="orccli-desmontagem" placeholder="Ex: 29/09 / 30/09"></div>
+      </div>
       </div>
       <div class="form-row-3">
         <div class="form-group"><label class="form-label">Validade da Proposta (dias)</label><input class="form-control" id="orccli-validade" type="number" min="1" value="1"></div>
@@ -4214,6 +4216,25 @@ function _filtrarBotoesNovoItem(prefix,categoria){
 function mostrarTodosTiposItem(prefix){
   _filtrarBotoesNovoItem(prefix,null);
 }
+// Cada categoria tem uma necessidade de datas bem diferente (explicado pelo usuário
+// 2026-12-03): Automação é venda+instalação pontual, sem período (sem início/término/
+// devolução/dias); Locação (tablets/notebooks/estoque) tem início/término/dias de locação,
+// mas normalmente não tem Montagem/Desmontagem de estrutura; Montagem de Estrutura tem
+// início/término só que como dias DE EVENTO, e usa Montagem/Desmontagem de verdade.
+// Nada disso muda o que é salvo (os campos continuam existindo com valor padrão quando
+// ocultos) — só evita mostrar campo que não faz sentido pra aquele tipo de orçamento.
+function _aplicarCategoriaOrcamento(categoria){
+  _filtrarBotoesNovoItem('orccli',categoria);
+  const datasSection=document.getElementById('orccli-datas-section');
+  const fgMontagem=document.getElementById('orccli-fg-montagem');
+  const fgDesmontagem=document.getElementById('orccli-fg-desmontagem');
+  const diasLabel=document.getElementById('orccli-dias-label');
+  datasSection?.classList.toggle('hidden',categoria==='automacao');
+  const mostrarMontagem=categoria==='montagem'||!categoria;
+  fgMontagem?.classList.toggle('hidden',!mostrarMontagem);
+  fgDesmontagem?.classList.toggle('hidden',!mostrarMontagem);
+  if(diasLabel)diasLabel.textContent=categoria==='montagem'?'Dias de evento':'Dias de locação';
+}
 function openModalOrcamentoCli(id,categoria){
   itemLines=[];document.getElementById('orccli-itens-list').innerHTML='';
   parcLines=[];document.getElementById('orccli-parc-list').innerHTML='';
@@ -4248,9 +4269,15 @@ function openModalOrcamentoCli(id,categoria){
   if(o.itens?.length)o.itens.forEach(i=>addItemRow('orccli-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true,i.foto,i.diasLocacao,i.chipDados));
   else _itensEmptyState('orccli-itens-list');
   if(o.parcelas?.length)o.parcelas.forEach(p=>addParcRow('orccli-parc-list',p.vencimento,p.valor,p.forma,p.obs));
-  // Edição de orçamento existente sempre mostra todos os tipos de item (pode já ter
-  // itens mistos) — o filtro por categoria só entra pra orçamento novo vindo do popup.
-  _filtrarBotoesNovoItem('orccli',id?null:categoria);
+  // Automação é venda+instalação pontual, sem período de verdade (explicado pelo usuário
+  // 2026-12-03) — orçamento novo nessa categoria não deve nascer com datas padrão
+  // (hoje/hoje) escondidas, só pra não salvar um período que não existe de fato.
+  if(!id&&categoria==='automacao'){
+    ['orccli-inicio','orccli-fim','orccli-entrega','orccli-devolucao'].forEach(fid=>{document.getElementById(fid).value='';});
+  }
+  // Edição de orçamento existente sempre mostra tudo (pode já ter itens/datas mistos) —
+  // o filtro por categoria só entra pra orçamento novo vindo do popup.
+  _aplicarCategoriaOrcamento(id?null:categoria);
   openModal('modal-orcamentocli');
   calcItens();
 }
