@@ -188,8 +188,8 @@ strong{font-variant-numeric:tabular-nums}
 .card.blue::after{background:linear-gradient(90deg,#6c63d6,#a79cf0)}
 .card.orange::after{background:linear-gradient(90deg,#c2873c,#e3b872)}
 .card-label{
-  font-size:10.5px;color:var(--text-mid);letter-spacing:.07em;
-  text-transform:uppercase;margin-bottom:8px;font-weight:700;
+  font-size:12px;color:var(--text);letter-spacing:.04em;
+  text-transform:uppercase;margin-bottom:8px;font-weight:800;
 }
 .card-value{font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
 .card-sub{font-size:11.5px;color:var(--text-dim);margin-top:6px;font-weight:500}
@@ -418,8 +418,8 @@ strong{font-variant-numeric:tabular-nums}
 /* ── INPUTS ── */
 .form-group{margin-bottom:15px}
 .form-label{
-  display:block;font-size:10.5px;color:var(--text-mid);margin-bottom:5px;
-  font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  display:block;font-size:12px;color:var(--text);margin-bottom:6px;
+  font-weight:800;letter-spacing:.04em;text-transform:uppercase;
 }
 .form-control{
   width:100%;padding:9px 13px;background:var(--surface);
@@ -442,9 +442,9 @@ textarea.form-control{resize:vertical}
 }
 table{width:100%;border-collapse:collapse}
 thead th{
-  background:var(--surface-2);padding:10px 16px;text-align:left;
-  font-size:9.5px;color:var(--text-mid);letter-spacing:.1em;
-  text-transform:uppercase;white-space:nowrap;font-weight:700;
+  background:var(--surface-2);padding:12px 16px;text-align:left;
+  font-size:12px;color:var(--text);letter-spacing:.05em;
+  text-transform:uppercase;white-space:nowrap;font-weight:800;
   border-bottom:1.5px solid var(--border);
 }
 thead th:first-child{border-radius:var(--radius) 0 0 0}
@@ -515,14 +515,14 @@ thead th.r{text-align:right}
   overscroll-behavior:contain;touch-action:pan-y;
 }
 .form-sec-title{
-  font-size:11px;font-weight:700;color:var(--text-mid);letter-spacing:.08em;
+  font-size:13px;font-weight:800;color:var(--text);letter-spacing:.04em;
   text-transform:uppercase;margin:22px 0 12px;padding-top:18px;
   border-top:1px solid var(--border);
 }
 .form-sec-title:first-child{margin-top:0;padding-top:0;border-top:none}
 .form-card{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:16px}
 .form-card:last-child{margin-bottom:0}
-.form-card-title{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:var(--text-mid);letter-spacing:.08em;text-transform:uppercase;margin-bottom:15px}
+.form-card-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--text);letter-spacing:.04em;text-transform:uppercase;margin-bottom:15px}
 .form-card-title .ico{font-size:14px;line-height:1}
 .form-card .form-control{background:var(--surface)}
 .item-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;box-shadow:var(--shadow-sm)}
@@ -531,7 +531,7 @@ thead th.r{text-align:right}
 .item-card-tag{font-size:10.5px;font-weight:700;color:var(--text-mid);text-transform:uppercase;letter-spacing:.05em}
 .item-card-sub{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
 .item-card-sub-label{font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
-.item-field-label{font-size:9.5px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;display:block}
+.item-field-label{font-size:11.5px;font-weight:800;color:var(--text-mid);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;display:block}
 /* Abas dentro do card de item (hoje só o Interruptor Inteligente usa, pra
    separar "Dados do item" de "Casa Inteligente" sem lotar o card de uma vez
    só — pedido do usuário 2026-11-30, achava o card confuso/bagunçado). */
@@ -587,7 +587,7 @@ thead th.r{text-align:right}
 .qp-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qp-caret{flex-shrink:0;opacity:.6;font-size:11px}
 .qp-panel{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:300px;overflow-y:auto;background:var(--surface-3);border:1px solid var(--border-2);border-radius:10px;box-shadow:var(--shadow-lg);z-index:60;padding:6px}
-.qp-group-label{font-size:11px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:.07em;padding:9px 10px 5px}
+.qp-group-label{font-size:12px;font-weight:800;color:var(--text-mid);text-transform:uppercase;letter-spacing:.04em;padding:9px 10px 5px}
 .qp-item{padding:10px 11px;border-radius:7px;cursor:pointer;font-size:14.5px;color:var(--text);line-height:1.35}
 .qp-item-nome{font-weight:700;color:var(--text)}
 .qp-item-meta{font-size:12.5px;color:var(--text-dim);margin-top:3px;font-weight:400}
@@ -749,7 +749,7 @@ thead th.r{text-align:right}
   .resp-table tr::before{content:'';position:absolute;top:0;left:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--blue),var(--gold))}
   .resp-table tr:last-child{margin-bottom:0}
   .resp-table td{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:9px 0!important;border:none!important;border-bottom:1px solid var(--border-2)!important;text-align:right}
-  .resp-table td::before{content:attr(data-label);font-size:10.5px;font-weight:700;color:var(--text-mid);text-align:left;flex:0 0 auto;margin-right:8px;white-space:nowrap;text-transform:uppercase;letter-spacing:.06em}
+  .resp-table td::before{content:attr(data-label);font-size:12px;font-weight:800;color:var(--text);text-align:left;flex:0 0 auto;margin-right:8px;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em}
   .resp-table td:not([data-label]):not([colspan]):not(.td-actions-cell){display:none}
   .resp-table td[colspan]{display:block;border-bottom:none!important}
   .resp-table td.td-actions-cell{display:block;padding-top:10px!important;border-top:1px dashed var(--border-2)!important;border-bottom:none!important}
