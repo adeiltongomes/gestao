@@ -5057,6 +5057,10 @@ function _gcStyle(){
   table.gc-table tr{page-break-inside:avoid;break-inside:avoid}
   .gc-totalbar{border:1px solid #888;border-top:none;margin-top:-1px;background:#e2e2e2;padding:6px 12px;text-align:right;font-size:10.5px}
   .gc-totalbar div{line-height:1.7}
+  .gc-resumo-card{border:1px solid #888;border-top:none;margin-top:-1px;border-radius:0 0 7px 7px;overflow:hidden}
+  .gc-resumo-linha{display:flex;justify-content:space-between;gap:16px;padding:7px 14px;font-size:10.5px;color:#555;background:#f7f7f5}
+  .gc-resumo-linha+.gc-resumo-linha{border-top:1px solid #e6e6e0}
+  .gc-resumo-final{display:flex;justify-content:space-between;gap:16px;padding:11px 14px;font-size:13px;font-weight:bold;background:#2e2a86;color:#fff;letter-spacing:.01em}
   .gc-plain{border:1px solid #888;border-top:none;margin-top:-1px;padding:7px 12px;font-size:10.5px}
   .gc-ass-box{border:1px solid #888;padding:24px 14px 12px;margin-top:12px;text-align:center;page-break-inside:avoid;break-inside:avoid}
   .gc-ass-linha{border-top:1px solid #333;width:320px;margin:0 auto 6px}
@@ -5180,13 +5184,11 @@ function _gcOrcamentoBodyHtml(o,cli,emp){
   // Envio e Retirada são dois valores independentes (pode cobrar só um, os
   // dois, ou nenhum) — mostrados em linhas separadas e claras pro cliente, não
   // escondidos dentro do total dos itens. Pedido do usuário 2026-12-03.
-  const freteLinhasHtml=temFrete?`<div class="gc-totalbar" style="flex-direction:column;gap:4px;align-items:stretch">
-      <div style="display:flex;justify-content:space-between;font-size:11px;color:#555">
-        <span>Subtotal dos Serviços</span><span>${fmtR(itensSum)}</span>
-      </div>
-      ${valorEnvio>0?`<div style="display:flex;justify-content:space-between;font-size:11px;color:#555"><span>Frete de Envio</span><span>${fmtR(valorEnvio)}</span></div>`:''}
-      ${valorRetirada>0?`<div style="display:flex;justify-content:space-between;font-size:11px;color:#555"><span>Frete de Retirada</span><span>${fmtR(valorRetirada)}</span></div>`:''}
-      <div style="display:flex;justify-content:space-between;border-top:1px solid #ccc;padding-top:5px;margin-top:2px"><b>Total Geral</b><b>${fmtR(itensSum+valorEnvio+valorRetirada)}</b></div>
+  const freteLinhasHtml=temFrete?`<div class="gc-resumo-card">
+      <div class="gc-resumo-linha"><span>Subtotal dos Serviços</span><span>${fmtR(itensSum)}</span></div>
+      ${valorEnvio>0?`<div class="gc-resumo-linha"><span>Frete de Envio</span><span>${fmtR(valorEnvio)}</span></div>`:''}
+      ${valorRetirada>0?`<div class="gc-resumo-linha"><span>Frete de Retirada</span><span>${fmtR(valorRetirada)}</span></div>`:''}
+      <div class="gc-resumo-final"><span>Total Geral</span><span>${fmtR(itensSum+valorEnvio+valorRetirada)}</span></div>
     </div>`:'';
   return `${_gcHeaderHtml(emp,'ORÇAMENTO',o.numero,o.criado?o.criado.slice(0,10):today(),o.cuidados)}
   <div class="gc-aviso">Antes de assinar a proposta, solicitamos que verifique atentamente todas as informações e confirme se estão de acordo com o que foi solicitado e previamente acordado.</div>
