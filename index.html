@@ -5097,12 +5097,12 @@ function _gcItensTableHtml(itens,total,titulo){
         ].filter(Boolean);
         if(pares.length)detalhes=`<div style="font-size:9px;color:#777;margin-top:2px">${pares.map(([k,v])=>`${k}: ${esc(v)}`).join(' &nbsp;·&nbsp; ')}</div>`;
       }
+      // "Dias de locação" NÃO repete aqui — já aparece uma vez só no quadro de
+      // Datas do documento (topo). Repetir item a item era redundante e
+      // "misturava" a descrição do produto com um dado que é do pedido inteiro,
+      // não do item (pedido do usuário 2026-12-03).
       if(i.tipo==='equipamento'){
-        const paresEq=[
-          i.diasLocacao&&i.diasLocacao>1?['Dias de locação',String(i.diasLocacao)]:null,
-          ['Chip de dados',i.chipDados?'Sim':'Não'],
-        ].filter(Boolean);
-        if(paresEq.length)detalhes=`<div style="font-size:9px;color:#777;margin-top:2px">${paresEq.map(([k,v])=>`${k}: ${esc(v)}`).join(' &nbsp;·&nbsp; ')}</div>`;
+        detalhes=`<div style="font-size:9px;color:#777;margin-top:2px">Chip de dados: ${esc(i.chipDados?'Sim':'Não')}</div>`;
       }
       // Item já adicionado ao orçamento antes de o cadastro ter foto não guarda
       // a própria — busca a foto atual do cadastro (por refId) como reserva,
