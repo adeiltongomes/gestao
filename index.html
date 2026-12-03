@@ -1809,8 +1809,8 @@ thead th.r{text-align:right}
       <div class="form-group"><label class="form-label">Local de Entrega / Endereço do Evento</label><input class="form-control" id="orccli-local" placeholder="Endereço completo do evento"></div>
       <div class="form-sec-title">Datas</div>
       <div class="form-row-3">
-        <div class="form-group"><label class="form-label">Data Início *</label><input class="form-control" id="orccli-inicio" type="date"></div>
-        <div class="form-group"><label class="form-label">Data Fim *</label><input class="form-control" id="orccli-fim" type="date"></div>
+        <div class="form-group"><label class="form-label">Data Início *</label><input class="form-control" id="orccli-inicio" type="date" onchange="calcItens()"></div>
+        <div class="form-group"><label class="form-label">Data Fim *</label><input class="form-control" id="orccli-fim" type="date" onchange="calcItens()"></div>
         <div class="form-group"><label class="form-label">Previsão de Entrega</label><input class="form-control" id="orccli-entrega" type="date"></div>
       </div>
       <div class="form-row-3">
@@ -1906,8 +1906,8 @@ thead th.r{text-align:right}
       </div>
       <div class="form-group"><label class="form-label">Local de Entrega / Endereço do Evento</label><input class="form-control" id="ctr-local"></div>
       <div class="form-row-3">
-        <div class="form-group"><label class="form-label">Início da Locação *</label><input class="form-control" id="ctr-inicio" type="date" onchange="calcDiasLocacao()"></div>
-        <div class="form-group"><label class="form-label">Término da Locação *</label><input class="form-control" id="ctr-fim" type="date" onchange="calcDiasLocacao()"></div>
+        <div class="form-group"><label class="form-label">Início da Locação *</label><input class="form-control" id="ctr-inicio" type="date" onchange="calcDiasLocacao();calcItens()"></div>
+        <div class="form-group"><label class="form-label">Término da Locação *</label><input class="form-control" id="ctr-fim" type="date" onchange="calcDiasLocacao();calcItens()"></div>
         <div class="form-group"><label class="form-label">Dias de Locação</label><input class="form-control" id="ctr-dias" type="number" min="1"></div>
       </div>
       <div class="form-row">
@@ -4381,6 +4381,25 @@ function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,respo
           </div>
         </div>
       </div>`;
+  } else if(tipo==='equipamento'){
+    // AccertTech também loca equipamento de TI (notebooks/tablets/etc) — pedido
+    // do usuário 2026-12-02. Dias de locação NÃO é um campo por item: já existe
+    // o campo "Dias de locação" lá em cima (calculado de Início/Término do
+    // orçamento/contrato) e é esse que vale — repetir por item só bagunçava a
+    // tela e duplicava dado. Só "Chip de dados" fica aqui, numa aba própria
+    // (não misturado com a descrição do produto).
+    bodyHtml=`
+      <div class="item-card-tabs">
+        <button type="button" id="itab-basico-${lid}" class="item-card-tab active" onclick="switchItemTab('${lid}','basico')">📝 Dados do item</button>
+        <button type="button" id="itab-casa-${lid}" class="item-card-tab" onclick="switchItemTab('${lid}','casa')">📅 Locação</button>
+      </div>
+      <div id="itabpanel-basico-${lid}" class="item-card-tabpanel active">${dadosBasicosHtml}</div>
+      <div id="itabpanel-casa-${lid}" class="item-card-tabpanel">
+        <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;padding:4px 0 10px">
+          <input type="checkbox" id="itchip-${lid}" ${chipDados?'checked':''} onchange="calcItens()"> Equipamento com chip de dados (SIM)
+        </label>
+        <div style="font-size:11px;color:var(--text-dim)">Dias de locação usa o período informado em "Início/Término" do topo do formulário.</div>
+      </div>`;
   } else {
     bodyHtml=dadosBasicosHtml;
   }
@@ -4390,22 +4409,6 @@ function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,respo
       <div class="resp-grid-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
         <div><label class="item-field-label" for="itd-${lid}">Data de execução</label><input class="form-control" style="min-width:0" id="itd-${lid}" type="date" value="${dataExecucao||''}"></div>
         <div><label class="item-field-label" for="itp-${lid}">Equipe / Responsável</label><input class="form-control" style="min-width:0" id="itp-${lid}" placeholder="Nome" value="${esc(responsavel||'')}"></div>
-      </div>
-    </div>`;
-  }
-  if(tipo==='equipamento'){
-    // AccertTech também loca equipamento de TI (notebooks/tablets/etc) — pedido
-    // do usuário 2026-12-02: a proposta precisa mostrar qtd. de dias de locação
-    // e se o equipamento tem chip de dados (SIM) ou não. O Total do item passa
-    // a ser qtd × valor por dia × dias de locação (dias=1 não muda nada pra
-    // quem não usa esse campo).
-    bodyHtml+=`<div class="item-card-sub">
-      <div class="item-card-sub-label">📅 Dados da Locação</div>
-      <div class="resp-grid-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end">
-        <div><label class="item-field-label" for="itdl-${lid}">Dias de locação</label><input class="form-control" style="min-width:0" id="itdl-${lid}" type="number" min="1" step="1" value="${diasLocacao||1}" oninput="calcItens()"></div>
-        <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;padding:9px 0">
-          <input type="checkbox" id="itchip-${lid}" ${chipDados?'checked':''}> Com chip de dados (SIM)
-        </label>
       </div>
     </div>`;
   }
@@ -4524,12 +4527,25 @@ function removeItemRow(lid){
 function _itensEmptyState(containerId){
   document.getElementById(containerId).innerHTML=`<div style="text-align:center;padding:18px 10px;color:var(--text-dim);font-size:12.5px">Nenhum item adicionado ainda — escolha acima ou clique em "+ Adicionar Item em Branco"</div>`;
 }
+// Dias de locação do equipamento NÃO é mais um campo por item — vem do
+// período Início/Término já preenchido no topo do orçamento/contrato (campo
+// "Dias de locação" que já existia ali). `modal-orcamentocli` visível = estamos
+// editando orçamento; senão assume contrato. Pedido do usuário 2026-12-03
+// ("você misturou tudo, descrição do tablet com dias de locação").
+function _diasLocacaoGlobal(){
+  const prefix=!document.getElementById('modal-orcamentocli')?.classList.contains('hidden')?'orccli':'ctr';
+  const inicio=document.getElementById(prefix+'-inicio')?.value;
+  const fim=document.getElementById(prefix+'-fim')?.value;
+  return _gcDias(inicio,fim)||1;
+}
 function calcItens(){
   let tot=0;
+  const diasGlobal=_diasLocacaoGlobal();
   itemLines.forEach(lid=>{
     const q=Number(document.getElementById('itq-'+lid)?.value)||0;
     const v=Number(document.getElementById('itv-'+lid)?.value)||0;
-    const dias=Number(document.getElementById('itdl-'+lid)?.value)||1; // só equipamento tem esse campo; 1 não muda nada pros outros tipos
+    const tipo=document.getElementById('itt-'+lid)?.value||'';
+    const dias=tipo==='equipamento'?diasGlobal:1;
     const sub=q*v*dias;tot+=sub;
     const el=document.getElementById('its-'+lid);if(el)el.textContent=fmtR(sub);
     const qv=document.getElementById('ith-qv-'+lid);if(qv)qv.textContent=q+'× '+fmtR(v)+(dias>1?' × '+dias+'d':'');
@@ -4540,6 +4556,7 @@ function calcItens(){
   return tot;
 }
 function collectItens(){
+  const diasGlobal=_diasLocacaoGlobal();
   return itemLines.map(lid=>{
     const tipo=document.getElementById('itt-'+lid)?.value||'';
     const item={
@@ -4560,7 +4577,7 @@ function collectItens(){
       item.tomada=document.getElementById('itt10-'+lid)?.value||'Não aplicável';
     }
     if(tipo==='equipamento'){
-      item.diasLocacao=Number(document.getElementById('itdl-'+lid)?.value)||1;
+      item.diasLocacao=diasGlobal;
       item.chipDados=!!document.getElementById('itchip-'+lid)?.checked;
     }
     return item;
