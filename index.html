@@ -5142,8 +5142,8 @@ function _gcOrcamentoBodyHtml(o,cli,emp){
     ${cel('Local de entrega',o.local)}${cel('Início',fmtD(o.inicio))}
     ${cel('Devolução',fmtD(o.devolucao))}${cel('Término',fmtD(o.fim))}
     ${cel('Dias de locação',dias!=null?String(dias).padStart(2,'0'):'—')}${cel('Job',o.job)}
-    ${cel('Praça',o.praca)}${cel('Dta. Montagem',o.montagem)}
-    ${cel('Dta. Desmontagem',o.desmontagem,true)}
+    ${cel('Praça',o.praca)}${o.montagem?cel('Dta. Montagem',o.montagem):''}
+    ${o.desmontagem?cel('Dta. Desmontagem',o.desmontagem,true):''}
   </div>
   ${_gcClienteGridHtml(cli)}
   ${_gcItensTableHtml(o.itens,o.valorTotal,'Serviços')}
