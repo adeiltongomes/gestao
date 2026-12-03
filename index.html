@@ -567,6 +567,7 @@ thead th.r{text-align:right}
    uma do lado da outra sem rótulo nenhum, parecendo a mesma coisa "misturada"
    — pedido do usuário 2026-12-02. Cada uma agora tem seu próprio rótulo e
    respiro. */
+.dias-locacao-badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--blue-text);background:var(--blue-bg);border:1px solid rgba(108,99,214,.3);border-radius:8px;padding:7px 12px;margin:-6px 0 14px;width:fit-content}
 .itadd-row{margin-bottom:12px}
 .itadd-row .item-field-label{margin-bottom:5px}
 .itadd-row+.itadd-row{padding-top:12px;border-top:1px dashed var(--border)}
@@ -1813,6 +1814,7 @@ thead th.r{text-align:right}
         <div class="form-group"><label class="form-label">Data Fim *</label><input class="form-control" id="orccli-fim" type="date" onchange="calcItens()"></div>
         <div class="form-group"><label class="form-label">Previsão de Entrega</label><input class="form-control" id="orccli-entrega" type="date"></div>
       </div>
+      <div class="dias-locacao-badge" id="orccli-dias-badge">📅 Dias de locação: <strong id="orccli-dias-val">—</strong></div>
       <div class="form-row-3">
         <div class="form-group"><label class="form-label">Devolução</label><input class="form-control" id="orccli-devolucao" type="date"></div>
         <div class="form-group"><label class="form-label">Montagem</label><input class="form-control" id="orccli-montagem" placeholder="Ex: 23/09 / 24/09"></div>
@@ -4188,6 +4190,7 @@ function openModalOrcamentoCli(id){
   else _itensEmptyState('orccli-itens-list');
   if(o.parcelas?.length)o.parcelas.forEach(p=>addParcRow('orccli-parc-list',p.vencimento,p.valor,p.forma,p.obs));
   openModal('modal-orcamentocli');
+  calcItens();
 }
 function toggleOrcParc(){
   const v=document.getElementById('orccli-pagamento').value;
@@ -4528,24 +4531,31 @@ function _itensEmptyState(containerId){
   document.getElementById(containerId).innerHTML=`<div style="text-align:center;padding:18px 10px;color:var(--text-dim);font-size:12.5px">Nenhum item adicionado ainda — escolha acima ou clique em "+ Adicionar Item em Branco"</div>`;
 }
 // Dias de locação do equipamento NÃO é mais um campo por item — vem do
-// período Início/Término já preenchido no topo do orçamento/contrato (campo
-// "Dias de locação" que já existia ali). `modal-orcamentocli` visível = estamos
-// editando orçamento; senão assume contrato. Pedido do usuário 2026-12-03
-// ("você misturou tudo, descrição do tablet com dias de locação").
-function _diasLocacaoGlobal(){
-  const prefix=!document.getElementById('modal-orcamentocli')?.classList.contains('hidden')?'orccli':'ctr';
-  const inicio=document.getElementById(prefix+'-inicio')?.value;
-  const fim=document.getElementById(prefix+'-fim')?.value;
-  return _gcDias(inicio,fim)||1;
+// período Início/Término já preenchido no topo do orçamento (ou do campo
+// "Dias de Locação" que o Contrato já tinha). Pedido do usuário 2026-12-03
+// ("você misturou tudo, descrição do tablet com dias de locação"). Descobre
+// se é orçamento ou contrato pelo próprio container do item (containerId),
+// não pela visibilidade do modal — durante o carregamento inicial dos itens
+// salvos o modal ainda está "hidden" nesse instante.
+function _diasLocacaoGlobal(containerId){
+  if(containerId==='orccli-itens-list'){
+    const d=_gcDias(document.getElementById('orccli-inicio')?.value,document.getElementById('orccli-fim')?.value)||1;
+    const badge=document.getElementById('orccli-dias-val');if(badge)badge.textContent=String(d);
+    return d;
+  }
+  // Contrato já tem campo próprio "Dias de Locação" (editável, não só calculado) — usa ele.
+  return Number(document.getElementById('ctr-dias')?.value)||1;
+}
+function _itemContainerId(lid){
+  return document.getElementById('it-'+lid)?.closest('[id$="-itens-list"]')?.id||'orccli-itens-list';
 }
 function calcItens(){
   let tot=0;
-  const diasGlobal=_diasLocacaoGlobal();
   itemLines.forEach(lid=>{
     const q=Number(document.getElementById('itq-'+lid)?.value)||0;
     const v=Number(document.getElementById('itv-'+lid)?.value)||0;
     const tipo=document.getElementById('itt-'+lid)?.value||'';
-    const dias=tipo==='equipamento'?diasGlobal:1;
+    const dias=tipo==='equipamento'?_diasLocacaoGlobal(_itemContainerId(lid)):1;
     const sub=q*v*dias;tot+=sub;
     const el=document.getElementById('its-'+lid);if(el)el.textContent=fmtR(sub);
     const qv=document.getElementById('ith-qv-'+lid);if(qv)qv.textContent=q+'× '+fmtR(v)+(dias>1?' × '+dias+'d':'');
@@ -4556,7 +4566,6 @@ function calcItens(){
   return tot;
 }
 function collectItens(){
-  const diasGlobal=_diasLocacaoGlobal();
   return itemLines.map(lid=>{
     const tipo=document.getElementById('itt-'+lid)?.value||'';
     const item={
@@ -4577,7 +4586,7 @@ function collectItens(){
       item.tomada=document.getElementById('itt10-'+lid)?.value||'Não aplicável';
     }
     if(tipo==='equipamento'){
-      item.diasLocacao=diasGlobal;
+      item.diasLocacao=_diasLocacaoGlobal(_itemContainerId(lid));
       item.chipDados=!!document.getElementById('itchip-'+lid)?.checked;
     }
     return item;
