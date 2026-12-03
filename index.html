@@ -2228,7 +2228,8 @@ const fmtStatus=s=>s==='recebido'?'Recebido':s==='pago'?'Pago':'Pendente';
 const uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const fmtR=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const fmtD=s=>s?new Date(s+'T12:00:00').toLocaleDateString('pt-BR'):'—';
+const _dataValida=s=>!!s&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number(s.slice(0,4))>=1900;
+const fmtD=s=>_dataValida(s)?new Date(s+'T12:00:00').toLocaleDateString('pt-BR'):'—';
 const today=()=>new Date().toISOString().slice(0,10);
 const MESES_PT=['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
 function _diasEntre(ini,fim){
@@ -5180,10 +5181,10 @@ function _gcOrcamentoBodyHtml(o,cli,emp){
     </div>`:'';
   return `${_gcHeaderHtml(emp,'ORÇAMENTO',o.numero,o.criado?o.criado.slice(0,10):today(),o.cuidados)}
   <div class="gc-aviso">Antes de assinar a proposta, solicitamos que verifique atentamente todas as informações e confirme se estão de acordo com o que foi solicitado e previamente acordado.</div>
-  <div class="gc-resumo"><div>VALIDADE DA PROPOSTA: ${esc(String(o.validade||1))}</div><div>PREVISÃO DE ENTREGA: ${fmtD(o.entrega)}</div></div>
+  <div class="gc-resumo"><div>VALIDADE DA PROPOSTA: ${esc(String(o.validade||1))} dia${(Number(o.validade)||1)>1?'s':''}</div>${_dataValida(o.entrega)?`<div>PREVISÃO DE ENTREGA: ${fmtD(o.entrega)}</div>`:''}</div>
   <div class="gc-grid">
     ${cel('Local de entrega',o.local)}${cel('Início',fmtD(o.inicio))}
-    ${cel('Devolução',fmtD(o.devolucao))}${cel('Término',fmtD(o.fim))}
+    ${_dataValida(o.devolucao)?cel('Devolução',fmtD(o.devolucao)):''}${cel('Término',fmtD(o.fim))}
     ${cel('Dias de locação',dias!=null?String(dias).padStart(2,'0'):'—')}${cel('Job',o.job)}
     ${cel('Praça',o.praca)}${o.montagem?cel('Dta. Montagem',o.montagem):''}
     ${o.desmontagem?cel('Dta. Desmontagem',o.desmontagem,true):''}
