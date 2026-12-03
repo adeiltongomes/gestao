@@ -5065,6 +5065,14 @@ function _gcStyle(){
   .gc-hint{font-size:10px;color:#777;margin-top:7px}
   .gc-input{width:100%;padding:7px 10px;border:1px solid #999;border-radius:3px;font-size:11px;font-family:Arial,sans-serif;color:#222}
   @media print{body{background:#fff;padding:0}.gc-sheet{max-width:100%;padding:0}.gc-noprint{display:none}}
+  @media (max-width:480px){
+    .gc-sheet{padding:10px 10px 14px}
+    .gc-hdr{flex-direction:column;gap:10px}
+    .gc-contato{text-align:left;white-space:normal}
+    .gc-resumo{flex-direction:column;gap:2px}
+    .gc-grid{grid-template-columns:1fr}
+    .gc-cell.full{grid-column:1/2}
+  }
   @page{margin:8mm}`;
 }
 // Corpo compartilhado do Orçamento no layout GestãoClick — usado tanto pela impressão
