@@ -101,14 +101,21 @@ strong{font-variant-numeric:tabular-nums}
 
 /* ── LAYOUT ── */
 #app{display:flex;min-height:100vh}
+/* Sidebar flutuante (overlay) em QUALQUER largura, não só mobile — fechada por padrão,
+   o botão de menu (☰) no topbar abre por cima do conteúdo sem empurrá-lo, liberando
+   espaço horizontal pra tela de verdade. Pedido do usuário 2026-12-03. */
 #sidebar{
   width:var(--sidebar-w);flex-shrink:0;background:var(--sidebar-bg);
   display:flex;flex-direction:column;
   position:fixed;top:0;left:0;bottom:0;z-index:100;
   transition:transform .25s cubic-bezier(.4,0,.2,1);overflow-y:auto;overflow-x:hidden;
   border-right:1px solid rgba(255,255,255,.04);
+  transform:translateX(-100%);
 }
-#main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+#sidebar.open{transform:none}
+#sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;display:none}
+#sidebar-overlay.show{display:block}
+#main{margin-left:0;flex:1;display:flex;flex-direction:column;min-height:100vh}
 
 /* ── SIDEBAR ── */
 .sidebar-logo{
@@ -155,7 +162,7 @@ strong{font-variant-numeric:tabular-nums}
   position:sticky;top:0;z-index:50;flex-shrink:0;
   box-shadow:0 1px 3px rgba(0,0,0,.04);
 }
-#menu-toggle{display:none;background:none;border:none;color:var(--text-mid);font-size:20px;cursor:pointer;padding:6px;border-radius:8px}
+#menu-toggle{display:flex;align-items:center;justify-content:center;background:none;border:none;color:var(--text-mid);font-size:20px;cursor:pointer;padding:6px;border-radius:8px}
 #menu-toggle:hover{background:var(--bg)}
 #page-title{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--text);letter-spacing:-.02em}
 #topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
@@ -699,12 +706,8 @@ thead th.r{text-align:right}
 }
 
 @media(max-width:900px){
-  #sidebar{transform:translateX(-100%)}
-  #sidebar.open{transform:none}
-  #sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;display:none}
-  #sidebar-overlay.show{display:block}
-  #main{margin-left:0}
-  #menu-toggle{display:block}
+  /* sidebar flutuante (transform/overlay/menu-toggle) já é padrão em qualquer
+     largura agora — ver regras base de #sidebar/#main/#menu-toggle acima. */
   #content{padding:16px;padding-bottom:80px}
   .form-row,.form-row-3{grid-template-columns:1fr}
   .dash-grid{grid-template-columns:1fr}
