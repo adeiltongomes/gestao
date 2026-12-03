@@ -5102,7 +5102,7 @@ function _gcItensTableHtml(itens,total,titulo){
       // "misturava" a descrição do produto com um dado que é do pedido inteiro,
       // não do item (pedido do usuário 2026-12-03).
       if(i.tipo==='equipamento'){
-        detalhes=`<div style="font-size:9px;color:#777;margin-top:2px">Chip de dados: ${esc(i.chipDados?'Sim':'Não')}</div>`;
+        detalhes=`<div style="font-size:9px;color:#777;margin-top:2px">${i.chipDados?'Com chip de dados':'Sem chip de dados'}</div>`;
       }
       // Item já adicionado ao orçamento antes de o cadastro ter foto não guarda
       // a própria — busca a foto atual do cadastro (por refId) como reserva,
