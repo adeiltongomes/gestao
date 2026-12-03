@@ -38,7 +38,7 @@ setInterval(_checkFreshBuild,60000);
      original (achava tudo "sem vida" e preto demais). A barra lateral
      continua escura de propósito (sidebar-* abaixo não mudou) — padrão comum
      de app com sidebar escura + conteúdo claro, menos arriscado que clarear
-     tudo de uma vez. Indigo da marca (#6c63d6) e dourado (#c2873c) continuam
+     tudo de uma vez. Verde-petróleo da marca (#0d9488) e dourado (#c2873c) continuam
      os acentos, só escurecidos onde precisavam de mais contraste sobre
      branco (ver --*-text abaixo). */
   /* color-scheme:light — o conteúdo agora é claro; isso faz o texto NATIVO de
@@ -56,13 +56,13 @@ setInterval(_checkFreshBuild,60000);
   --sidebar-text:rgba(255,255,255,.5);
   --sidebar-hover:rgba(255,255,255,.05);
   --sidebar-border:rgba(255,255,255,.06);
-  --sidebar-active:rgba(108,99,214,.25);
-  --sidebar-active-text:#cfc9f7;
+  --sidebar-active:rgba(13,148,136,.25);
+  --sidebar-active-text:#5eead4;
   --sidebar-w:252px;
 
-  --blue:#6c63d6;--blue-d:#5950c4;
-  --blue-bg:rgba(108,99,214,.12);--blue-text:#4f46c7;
-  --blue-light:#8a82e8;
+  --blue:#0d9488;--blue-d:#0b7a70;
+  --blue-bg:rgba(13,148,136,.12);--blue-text:#0b7a70;
+  --blue-light:#2dd4bf;
   --emerald:#15803d;--emerald-bg:rgba(52,211,153,.14);--emerald-text:#15803d;
   --green:#15803d;
   --red:#c0392b;--red-bg:rgba(248,113,113,.14);--red-text:#c0392b;
@@ -125,10 +125,10 @@ strong{font-variant-numeric:tabular-nums}
 .logo-wrap{display:flex;align-items:center;gap:10px}
 .logo-badge{
   width:36px;height:36px;border-radius:10px;flex-shrink:0;
-  background:linear-gradient(135deg,#6c63d6 0%,#c2873c 100%);
+  background:linear-gradient(135deg,#0d9488 0%,#c2873c 100%);
   display:flex;align-items:center;justify-content:center;
   font-size:14px;font-weight:800;color:#fff;
-  box-shadow:0 4px 12px rgba(108,99,214,.5);
+  box-shadow:0 4px 12px rgba(13,148,136,.5);
 }
 .logo-text h1{font-family:var(--font-display);font-size:14px;font-weight:700;color:#f9fafb;letter-spacing:-.01em;line-height:1.3}
 .logo-text p{font-size:10px;color:rgba(255,255,255,.35);margin-top:1px}
@@ -185,7 +185,7 @@ strong{font-variant-numeric:tabular-nums}
 }
 .card.green::after{background:linear-gradient(90deg,#10b981,#6ee7b7)}
 .card.red::after{background:linear-gradient(90deg,#ef4444,#fca5a5)}
-.card.blue::after{background:linear-gradient(90deg,#6c63d6,#a79cf0)}
+.card.blue::after{background:linear-gradient(90deg,#0d9488,#5eead4)}
 .card.orange::after{background:linear-gradient(90deg,#c2873c,#e3b872)}
 .card-label{
   font-size:12px;color:var(--text);letter-spacing:.04em;
@@ -195,7 +195,7 @@ strong{font-variant-numeric:tabular-nums}
 .card-sub{font-size:11.5px;color:var(--text-dim);margin-top:6px;font-weight:500}
 .card.green .card-value{color:#15803d}
 .card.red .card-value{color:#c0392b}
-.card.blue .card-value{color:#8a82e8}
+.card.blue .card-value{color:#2dd4bf}
 .card.orange .card-value{color:#c2873c}
 
 /* ── SECTION HEADER ── */
@@ -221,10 +221,10 @@ strong{font-variant-numeric:tabular-nums}
   font-family:inherit;letter-spacing:-.01em;white-space:nowrap;
 }
 .btn-primary{
-  background:linear-gradient(135deg,#6c63d6,#8a82e8);color:#fff;
-  box-shadow:0 1px 2px rgba(108,99,214,.35);
+  background:linear-gradient(135deg,#0d9488,#2dd4bf);color:#fff;
+  box-shadow:0 1px 2px rgba(13,148,136,.35);
 }
-.btn-primary:hover{background:linear-gradient(135deg,#5950c4,#6c63d6);box-shadow:0 4px 12px rgba(108,99,214,.45)}
+.btn-primary:hover{background:linear-gradient(135deg,#0b7a70,#0d9488);box-shadow:0 4px 12px rgba(13,148,136,.45)}
 .btn-success{background:linear-gradient(135deg,#10b981,#34d399);color:#fff;box-shadow:0 1px 2px rgba(16,185,129,.35)}
 .btn-success:hover{background:linear-gradient(135deg,#059669,#10b981);box-shadow:0 4px 12px rgba(16,185,129,.4)}
 .btn-danger{background:linear-gradient(135deg,#ef4444,#f87171);color:#fff;box-shadow:0 1px 2px rgba(239,68,68,.35)}
@@ -243,8 +243,8 @@ strong{font-variant-numeric:tabular-nums}
    idênticos (cinza, sem ícone) e se perdiam juntos na barra — pedido do
    usuário 2026-12-02 ("tudo é sem vida, sem destaque"). Cada tipo ganha a
    cor/ícone que já usamos no resto do app (item-acc-icon, ITEM_TIPO_ICON). */
-.btn-tag-blue{background:var(--blue-bg);color:var(--blue-text);border-color:rgba(108,99,214,.4)}
-.btn-tag-blue:hover{background:rgba(108,99,214,.26);color:var(--blue-text);border-color:rgba(108,99,214,.6)}
+.btn-tag-blue{background:var(--blue-bg);color:var(--blue-text);border-color:rgba(13,148,136,.4)}
+.btn-tag-blue:hover{background:rgba(13,148,136,.26);color:var(--blue-text);border-color:rgba(13,148,136,.6)}
 .btn-tag-purple{background:var(--purple-bg);color:var(--purple-text);border-color:rgba(167,139,250,.4)}
 .btn-tag-purple:hover{background:rgba(167,139,250,.26);color:var(--purple-text);border-color:rgba(167,139,250,.6)}
 .btn-tag-amber{background:var(--amber-bg);color:var(--amber-text);border-color:rgba(194,135,60,.4)}
@@ -277,8 +277,8 @@ strong{font-variant-numeric:tabular-nums}
 .action-btn.pay:hover{background:rgba(52,211,153,.22);border-color:#15803d}
 .action-btn.del{color:#c0392b;border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.1)}
 .action-btn.del:hover{background:rgba(248,113,113,.2);border-color:#c0392b}
-.action-btn.edit{color:#8a82e8;border-color:rgba(108,99,214,.35);background:rgba(108,99,214,.12)}
-.action-btn.edit:hover{background:rgba(108,99,214,.22);border-color:#8a82e8}
+.action-btn.edit{color:#2dd4bf;border-color:rgba(13,148,136,.35);background:rgba(13,148,136,.12)}
+.action-btn.edit:hover{background:rgba(13,148,136,.22);border-color:#2dd4bf}
 
 /* ── FINANCEIRO FILTER CARD ── */
 .fin-filterbar{
@@ -296,7 +296,7 @@ strong{font-variant-numeric:tabular-nums}
   border-radius:8px;border:1.5px solid var(--border);
   background:var(--surface-2);height:auto;
 }
-.fin-fb-top .form-control:focus{border-color:var(--blue-light);background:var(--surface);box-shadow:0 0 0 3px rgba(108,99,214,.18)}
+.fin-fb-top .form-control:focus{border-color:var(--blue-light);background:var(--surface);box-shadow:0 0 0 3px rgba(13,148,136,.18)}
 .fin-fb-top input[type=date].form-control{width:138px}
 .fin-fb-top-sep{color:var(--text-dim);font-size:13px;flex-shrink:0;font-weight:500}
 .fin-fb-top-divider{width:1px;height:24px;background:var(--border);flex-shrink:0}
@@ -426,7 +426,7 @@ strong{font-variant-numeric:tabular-nums}
   border:1.5px solid var(--border);border-radius:var(--radius-sm);
   color:var(--text);font-size:13px;font-family:inherit;transition:border-color .15s,box-shadow .15s;
 }
-.form-control:focus{outline:none;border-color:var(--blue-light);box-shadow:0 0 0 3px rgba(108,99,214,.18)}
+.form-control:focus{outline:none;border-color:var(--blue-light);box-shadow:0 0 0 3px rgba(13,148,136,.18)}
 .form-control::placeholder{color:var(--text-dim)}
 select.form-control{cursor:pointer}
 textarea.form-control{resize:vertical}
@@ -472,10 +472,10 @@ thead th.r{text-align:right}
 .badge-green{background:rgba(52,211,153,.15);color:#15803d}
 .badge-red{background:rgba(248,113,113,.15);color:#c0392b}
 .badge-orange{background:rgba(194,135,60,.18);color:#8a5a1e}
-.badge-blue{background:rgba(108,99,214,.15);color:#4f46c7}
+.badge-blue{background:rgba(13,148,136,.15);color:#0b7a70}
 .badge-purple{background:rgba(167,139,250,.15);color:#7c3aed}
 .badge-gray{background:var(--surface-3);color:var(--text-mid);border:1px solid var(--border)}
-.badge-indigo{background:rgba(108,99,214,.2);color:#4f46c7}
+.badge-indigo{background:rgba(13,148,136,.2);color:#0b7a70}
 
 /* ── TIPO PILL (entrada/saída) ── */
 .tipo-pill{
@@ -537,7 +537,7 @@ thead th.r{text-align:right}
    só — pedido do usuário 2026-11-30, achava o card confuso/bagunçado). */
 .item-card-tabs{display:flex;gap:4px;margin-top:10px;border-bottom:1px solid var(--border)}
 .item-card-tab{padding:7px 10px;font-size:11px;font-weight:700;color:var(--text-dim);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
-.item-card-tab.active{color:#4f46c7;border-bottom-color:#6c63d6}
+.item-card-tab.active{color:#0b7a70;border-bottom-color:#0d9488}
 .item-card-tabpanel{display:none;padding-top:10px}
 .item-card-tabpanel.active{display:block}
 /* Lista de itens em acordeão — redesenhado 2026-12-02: antes cada item virava
@@ -546,7 +546,7 @@ thead th.r{text-align:right}
    linha fina (nº, nome, qtd×valor, total) e só abre pra editar quando clicada. */
 .item-acc{background:var(--surface-3);border:1.5px solid var(--border-2);border-radius:10px;overflow:hidden;box-shadow:var(--shadow-sm)}
 .item-acc+.item-acc{margin-top:14px}
-.item-acc.open{border-color:rgba(108,99,214,.5);box-shadow:var(--shadow)}
+.item-acc.open{border-color:rgba(13,148,136,.5);box-shadow:var(--shadow)}
 .item-acc-hdr{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
 .item-acc-hdr:hover{background:rgba(255,255,255,.04)}
 .item-acc-chevron{color:var(--text-dim);font-size:11px;flex-shrink:0;transition:transform .15s}
@@ -579,7 +579,7 @@ thead th.r{text-align:right}
    uma do lado da outra sem rótulo nenhum, parecendo a mesma coisa "misturada"
    — pedido do usuário 2026-12-02. Cada uma agora tem seu próprio rótulo e
    respiro. */
-.dias-locacao-badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--blue-text);background:var(--blue-bg);border:1px solid rgba(108,99,214,.3);border-radius:8px;padding:7px 12px;margin:-6px 0 14px;width:fit-content}
+.dias-locacao-badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--blue-text);background:var(--blue-bg);border:1px solid rgba(13,148,136,.3);border-radius:8px;padding:7px 12px;margin:-6px 0 14px;width:fit-content}
 .itadd-row{margin-bottom:12px}
 .itadd-row .item-field-label{margin-bottom:5px}
 .itadd-row+.itadd-row{padding-top:12px;border-top:1px dashed var(--border)}
@@ -622,7 +622,7 @@ thead th.r{text-align:right}
   box-shadow:var(--shadow-md);background:var(--surface);
 }
 .toast-success{color:#15803d;border:1px solid rgba(52,211,153,.35);border-left:4px solid #34d399}
-.toast-info{color:#4f46c7;border:1px solid rgba(108,99,214,.35);border-left:4px solid #6c63d6}
+.toast-info{color:#0b7a70;border:1px solid rgba(13,148,136,.35);border-left:4px solid #0d9488}
 .toast-error{color:#c0392b;border:1px solid rgba(248,113,113,.35);border-left:4px solid #f87171}
 @keyframes slideIn{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
 
@@ -792,7 +792,7 @@ thead th.r{text-align:right}
 
 <!-- LOADING -->
 <div id="loading-ov" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.95);align-items:center;justify-content:center;z-index:9998;flex-direction:column;gap:14px">
-  <div style="width:44px;height:44px;border:3px solid rgba(108,99,214,.3);border-top-color:#6c63d6;border-radius:50%;animation:spin 0.8s linear infinite"></div>
+  <div style="width:44px;height:44px;border:3px solid rgba(13,148,136,.3);border-top-color:#0d9488;border-radius:50%;animation:spin 0.8s linear infinite"></div>
   <div style="color:#9a98a8;font-size:13px;font-weight:500">Carregando dados...</div>
 </div>
 
@@ -803,7 +803,7 @@ thead th.r{text-align:right}
 <div id="login-ov" style="position:fixed;inset:0;background:#0a0a0f;display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px">
   <div style="background:#15151f;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:40px 36px;width:100%;max-width:380px;box-shadow:0 24px 64px rgba(0,0,0,.5)">
     <div style="text-align:center;margin-bottom:32px">
-      <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#6c63d6,#c2873c);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;margin:0 auto 14px;box-shadow:0 8px 24px rgba(108,99,214,.4)">A</div>
+      <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#0d9488,#c2873c);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;margin:0 auto 14px;box-shadow:0 8px 24px rgba(13,148,136,.4)">A</div>
       <div style="font-family:var(--font-display);font-size:22px;font-weight:700;color:#f1f1f5;letter-spacing:-.01em">AccertTech</div>
       <div style="font-size:13px;color:#9a98a8;margin-top:4px">Gestão de Locações</div>
     </div>
@@ -811,18 +811,18 @@ thead th.r{text-align:right}
       <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:#9a98a8;margin-bottom:6px">Usuário</label>
       <input id="lg-user" type="text" placeholder="Digite seu usuário" autocomplete="username"
         style="width:100%;padding:11px 14px;background:#0a0a0f;border:1.5px solid rgba(255,255,255,.14);border-radius:9px;color:#f1f1f5;font-size:14px;font-family:inherit;outline:none;transition:border .15s"
-        onfocus="this.style.borderColor='#6c63d6'" onblur="this.style.borderColor='rgba(255,255,255,.14)'"
+        onfocus="this.style.borderColor='#0d9488'" onblur="this.style.borderColor='rgba(255,255,255,.14)'"
         onkeydown="if(event.key==='Enter')document.getElementById('lg-pass').focus()">
     </div>
     <div style="margin-bottom:22px">
       <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:#9a98a8;margin-bottom:6px">Senha</label>
       <input id="lg-pass" type="password" placeholder="Digite sua senha" autocomplete="current-password"
         style="width:100%;padding:11px 14px;background:#0a0a0f;border:1.5px solid rgba(255,255,255,.14);border-radius:9px;color:#f1f1f5;font-size:14px;font-family:inherit;outline:none;transition:border .15s"
-        onfocus="this.style.borderColor='#6c63d6'" onblur="this.style.borderColor='rgba(255,255,255,.14)'"
+        onfocus="this.style.borderColor='#0d9488'" onblur="this.style.borderColor='rgba(255,255,255,.14)'"
         onkeydown="if(event.key==='Enter')doLogin()">
     </div>
     <div id="lg-err" style="display:none;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);border-radius:8px;padding:9px 12px;font-size:13px;color:#f87171;margin-bottom:14px;text-align:center"></div>
-    <button onclick="doLogin()" style="width:100%;padding:12px;background:linear-gradient(135deg,#6c63d6,#8a82e8);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+    <button onclick="doLogin()" style="width:100%;padding:12px;background:linear-gradient(135deg,#0d9488,#2dd4bf);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
       Entrar
     </button>
   </div>
@@ -4467,7 +4467,7 @@ const INTERR_LOCAIS=['Sala','Cozinha','Quarto','Banheiro','Área Externa','Corre
 const INTERR_CORES_LED=['Sem LED','Branco','Azul','Vermelho','Verde','Âmbar'];
 const INTERR_TOMADAS=['Não aplicável','10A','20A'];
 const ITEM_TIPO_LABEL={equipamento:'Equipamento',estoque:'Estoque',estrutura:'Estrutura',servico:'Serviço',interruptor:'Interruptor Inteligente'};
-const ITEM_TIPO_ACCENT={equipamento:'#6c63d6',estoque:'#a78bfa',estrutura:'#c2873c',servico:'#34d399',interruptor:'#f87171'};
+const ITEM_TIPO_ACCENT={equipamento:'#0d9488',estoque:'#a78bfa',estrutura:'#c2873c',servico:'#34d399',interruptor:'#f87171'};
 function switchItemTab(lid,tab){
   document.getElementById('itab-basico-'+lid)?.classList.toggle('active',tab==='basico');
   document.getElementById('itab-casa-'+lid)?.classList.toggle('active',tab==='casa');
