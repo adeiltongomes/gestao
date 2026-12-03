@@ -1253,7 +1253,7 @@ thead th.r{text-align:right}
           <option value="aprovado">Aprovado</option>
           <option value="recusado">Recusado</option>
         </select>
-        <button class="btn btn-primary" onclick="openModalOrcamentoCli()">+ Novo Orçamento</button>
+        <button class="btn btn-primary" onclick="abrirEscolhaCategoriaOrcamento()">+ Novo Orçamento</button>
       </div>
       <div class="table-wrap resp-table">
         <table>
@@ -1781,6 +1781,25 @@ thead th.r{text-align:right}
   </div>
 </div>
 
+<!-- Modal de escolha de categoria, aberto antes do form de Novo Orçamento — serve só pra
+     pré-filtrar quais botões de "+Adicionar item" aparecem de cara (ver escolherCategoriaOrcamento
+     e _filtrarBotoesNovoItem), não trava o orçamento numa categoria única: dá pra misturar
+     tipos depois via "+ outro tipo". Pedido do usuário 2026-12-03 — tela "mais enxuta". -->
+<div class="modal-overlay hidden" id="modal-orc-categoria">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-hdr"><div class="modal-title">Novo Orçamento</div><button class="modal-close" onclick="closeModal('modal-orc-categoria')">×</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Esse orçamento é principalmente de qual serviço?</label></div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+        <button type="button" class="btn btn-ghost btn-tag-blue" style="justify-content:flex-start;padding:14px 16px;font-size:14px" onclick="escolherCategoriaOrcamento('locacao')">💻 &nbsp;Locação de Equipamentos <span style="font-weight:400;opacity:.75">(tablets, notebooks, estoque)</span></button>
+        <button type="button" class="btn btn-ghost btn-tag-red" style="justify-content:flex-start;padding:14px 16px;font-size:14px" onclick="escolherCategoriaOrcamento('automacao')">🔌 &nbsp;Automação <span style="font-weight:400;opacity:.75">(interruptores inteligentes)</span></button>
+        <button type="button" class="btn btn-ghost btn-tag-amber" style="justify-content:flex-start;padding:14px 16px;font-size:14px" onclick="escolherCategoriaOrcamento('montagem')">🏗 &nbsp;Montagem de Estrutura <span style="font-weight:400;opacity:.75">(estruturas e serviços)</span></button>
+      </div>
+      <div style="text-align:center;margin-top:16px"><button type="button" class="btn btn-ghost btn-sm" onclick="escolherCategoriaOrcamento(null)">Pular — quero ver todos os tipos de item</button></div>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Orçamento Cliente -->
 <div class="modal-overlay hidden" id="modal-orcamentocli">
   <div class="modal modal-lg">
@@ -1834,13 +1853,14 @@ thead th.r{text-align:right}
         </div>
         <div class="itadd-row">
           <label class="item-field-label">Ou cadastre um novo e já adicione</label>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="btn btn-ghost btn-sm btn-tag-blue" title="Cadastrar novo equipamento" onclick="quickNovoEquipamento('orccli-itens-list')">💻 Equip.</button>
-            <button type="button" class="btn btn-ghost btn-sm btn-tag-purple" title="Cadastrar novo item de estoque" onclick="quickNovoEstoque('orccli-itens-list')">📦 Estoque</button>
-            <button type="button" class="btn btn-ghost btn-sm btn-tag-amber" title="Cadastrar nova estrutura" onclick="quickNovoEstrutura('orccli-itens-list')">🏗 Estrutura</button>
-            <button type="button" class="btn btn-ghost btn-sm btn-tag-emerald" title="Cadastrar novo serviço" onclick="quickNovoServico('orccli-itens-list')">🔧 Serviço</button>
-            <button type="button" class="btn btn-ghost btn-sm btn-tag-red" title="Cadastrar novo interruptor inteligente" onclick="quickNovoInterruptor('orccli-itens-list')">🔌 Interruptor</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap" id="orccli-novoitem-botoes">
+            <button type="button" class="btn btn-ghost btn-sm btn-tag-blue" data-cat="locacao" title="Cadastrar novo equipamento" onclick="quickNovoEquipamento('orccli-itens-list')">💻 Equip.</button>
+            <button type="button" class="btn btn-ghost btn-sm btn-tag-purple" data-cat="locacao" title="Cadastrar novo item de estoque" onclick="quickNovoEstoque('orccli-itens-list')">📦 Estoque</button>
+            <button type="button" class="btn btn-ghost btn-sm btn-tag-amber" data-cat="montagem" title="Cadastrar nova estrutura" onclick="quickNovoEstrutura('orccli-itens-list')">🏗 Estrutura</button>
+            <button type="button" class="btn btn-ghost btn-sm btn-tag-emerald" data-cat="montagem" title="Cadastrar novo serviço" onclick="quickNovoServico('orccli-itens-list')">🔧 Serviço</button>
+            <button type="button" class="btn btn-ghost btn-sm btn-tag-red" data-cat="automacao" title="Cadastrar novo interruptor inteligente" onclick="quickNovoInterruptor('orccli-itens-list')">🔌 Interruptor</button>
           </div>
+          <button type="button" class="btn btn-ghost btn-sm hidden" id="orccli-outrotipo-btn" style="margin-top:6px;align-self:flex-start" onclick="mostrarTodosTiposItem('orccli')">+ outro tipo de item</button>
         </div>
         <div id="orccli-itens-list" style="display:flex;flex-direction:column;gap:10px;padding:10px;background:var(--surface-2);border-radius:8px;border:1.5px solid var(--border)"></div>
         <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="addItemRow('orccli-itens-list')">+ Adicionar Item em Branco</button>
@@ -4167,7 +4187,34 @@ function _quickPickSelect(prefix,val){
 document.addEventListener('click',e=>{
   if(!e.target.closest('.qp-wrap'))document.querySelectorAll('.qp-panel').forEach(p=>p.classList.add('hidden'));
 });
-function openModalOrcamentoCli(id){
+// Popup de categoria aberto antes do form de Novo Orçamento (não ao editar um já existente) —
+// só pré-filtra quais botões de "+Adicionar item" aparecem de cara, pra deixar a tela menos
+// carregada; não trava o orçamento numa categoria, "+ outro tipo" revela o resto. Pedido do
+// usuário 2026-12-03.
+function abrirEscolhaCategoriaOrcamento(){
+  openModal('modal-orc-categoria');
+}
+function escolherCategoriaOrcamento(categoria){
+  closeModal('modal-orc-categoria');
+  openModalOrcamentoCli(null,categoria);
+}
+function _filtrarBotoesNovoItem(prefix,categoria){
+  const wrap=document.getElementById(prefix+'-novoitem-botoes');
+  const outroBtn=document.getElementById(prefix+'-outrotipo-btn');
+  if(!wrap)return;
+  const botoes=[...wrap.querySelectorAll('button[data-cat]')];
+  if(!categoria){
+    botoes.forEach(b=>b.classList.remove('hidden'));
+    outroBtn?.classList.add('hidden');
+    return;
+  }
+  botoes.forEach(b=>b.classList.toggle('hidden',b.dataset.cat!==categoria));
+  outroBtn?.classList.remove('hidden');
+}
+function mostrarTodosTiposItem(prefix){
+  _filtrarBotoesNovoItem(prefix,null);
+}
+function openModalOrcamentoCli(id,categoria){
   itemLines=[];document.getElementById('orccli-itens-list').innerHTML='';
   parcLines=[];document.getElementById('orccli-parc-list').innerHTML='';
   const o=id?DB.one('orcamentoscli',id):{};
@@ -4201,6 +4248,9 @@ function openModalOrcamentoCli(id){
   if(o.itens?.length)o.itens.forEach(i=>addItemRow('orccli-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true,i.foto,i.diasLocacao,i.chipDados));
   else _itensEmptyState('orccli-itens-list');
   if(o.parcelas?.length)o.parcelas.forEach(p=>addParcRow('orccli-parc-list',p.vencimento,p.valor,p.forma,p.obs));
+  // Edição de orçamento existente sempre mostra todos os tipos de item (pode já ter
+  // itens mistos) — o filtro por categoria só entra pra orçamento novo vindo do popup.
+  _filtrarBotoesNovoItem('orccli',id?null:categoria);
   openModal('modal-orcamentocli');
   calcItens();
 }
