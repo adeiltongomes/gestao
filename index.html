@@ -5185,7 +5185,6 @@ function _gcOrcamentoBodyHtml(o,cli,emp){
   // dois, ou nenhum) — mostrados em linhas separadas e claras pro cliente, não
   // escondidos dentro do total dos itens. Pedido do usuário 2026-12-03.
   const freteLinhasHtml=temFrete?`<div class="gc-resumo-card">
-      <div class="gc-resumo-linha"><span>Subtotal dos Serviços</span><span>${fmtR(itensSum)}</span></div>
       ${valorEnvio>0?`<div class="gc-resumo-linha"><span>Frete de Envio</span><span>${fmtR(valorEnvio)}</span></div>`:''}
       ${valorRetirada>0?`<div class="gc-resumo-linha"><span>Frete de Retirada</span><span>${fmtR(valorRetirada)}</span></div>`:''}
       <div class="gc-resumo-final"><span>Total Geral</span><span>${fmtR(itensSum+valorEnvio+valorRetirada)}</span></div>
