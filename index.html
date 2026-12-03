@@ -5118,7 +5118,7 @@ function _gcClienteGridHtml(cli){
     ${_gcCel('Telefone',cli?.telefone)}${_gcCel('E-mail',cli?.email)}
   </div>`;
 }
-function _gcItensTableHtml(itens,total,titulo,rotuloTotal){
+function _gcItensTableHtml(itens,total,titulo,rotuloTotal,ocultarBarraTotal){
   itens=itens||[];
   rotuloTotal=rotuloTotal||'Total';
   const totalQtd=itens.reduce((s,i)=>s+Number(i.qtd||0),0);
@@ -5155,7 +5155,7 @@ function _gcItensTableHtml(itens,total,titulo,rotuloTotal){
     }).join('')||'<tr><td colspan="5" style="text-align:center;color:#999">Nenhum item</td></tr>'}</tbody>
     <tfoot><tr><td colspan="2">${esc(rotuloTotal)}</td><td class="c">${_gcNum(totalQtd)}</td><td></td><td class="c">${_gcNum(total)}</td></tr></tfoot>
   </table>
-  <div class="gc-totalbar"><div>Serviços: ${_gcNum(total)}</div><div><b>${esc(rotuloTotal)}: ${fmtR(total)}</b></div></div>`;
+  ${ocultarBarraTotal?'':`<div class="gc-totalbar"><div>Serviços: ${_gcNum(total)}</div><div><b>${esc(rotuloTotal)}: ${fmtR(total)}</b></div></div>`}`;
 }
 function _gcParcelasTableHtml(parcelas){
   if(!parcelas?.length)return'';
@@ -5199,7 +5199,7 @@ function _gcOrcamentoBodyHtml(o,cli,emp){
     ${o.desmontagem?cel('Dta. Desmontagem',o.desmontagem,true):''}
   </div>
   ${_gcClienteGridHtml(cli)}
-  ${_gcItensTableHtml(o.itens,itensSum,'Serviços',temFrete?'Subtotal dos Serviços':'Total')}
+  ${_gcItensTableHtml(o.itens,itensSum,'Serviços',temFrete?'Subtotal dos Serviços':'Total',temFrete)}
   ${freteLinhasHtml}
   ${_gcParcelasTableHtml(o.parcelas)}
   ${o.transportadora?`<div class="gc-sectitle">Transportadora</div><div class="gc-plain">${esc(o.transportadora)}</div>`:''}`;
