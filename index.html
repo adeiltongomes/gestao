@@ -4184,7 +4184,7 @@ function openModalOrcamentoCli(id){
   document.getElementById('orccli-status').value=o.status||'pendente';
   document.getElementById('orccli-obs').value=o.observacoes||'';
   toggleOrcParc();
-  if(o.itens?.length)o.itens.forEach(i=>addItemRow('orccli-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true,i.foto));
+  if(o.itens?.length)o.itens.forEach(i=>addItemRow('orccli-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true,i.foto,i.diasLocacao,i.chipDados));
   else _itensEmptyState('orccli-itens-list');
   if(o.parcelas?.length)o.parcelas.forEach(p=>addParcRow('orccli-parc-list',p.vencimento,p.valor,p.forma,p.obs));
   openModal('modal-orcamentocli');
@@ -4311,7 +4311,7 @@ function switchItemTab(lid,tab){
   document.getElementById('itabpanel-basico-'+lid)?.classList.toggle('active',tab==='basico');
   document.getElementById('itabpanel-casa-'+lid)?.classList.toggle('active',tab==='casa');
 }
-function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,responsavel,localInstalacao,corLed,qtdBotoes,tomada,startCollapsed,foto){
+function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,responsavel,localInstalacao,corLed,qtdBotoes,tomada,startCollapsed,foto,diasLocacao,chipDados){
   // Redesenhado 2026-12-02 — vários cards de item empilhados (sobretudo
   // Interruptor repetido várias vezes) ficavam todos abertos e idênticos ao
   // rolar a lista, o usuário descreveu como "parece carro batido". Agora cada
@@ -4346,7 +4346,7 @@ function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,respo
     </div>
     <div class="resp-grid-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end">
       <div><label class="item-field-label" for="itq-${lid}">Quantidade</label><input class="form-control" style="min-width:0" id="itq-${lid}" type="number" min="0" step="1" value="${qtd||1}" oninput="calcItens()"></div>
-      <div><label class="item-field-label" for="itv-${lid}">Valor unitário (R$)</label><input class="form-control" style="min-width:0" id="itv-${lid}" type="number" min="0" step="0.01" placeholder="0,00" value="${valorUnit||''}" oninput="calcItens()"></div>
+      <div><label class="item-field-label" for="itv-${lid}">${tipo==='equipamento'?'Valor por dia (R$)':'Valor unitário (R$)'}</label><input class="form-control" style="min-width:0" id="itv-${lid}" type="number" min="0" step="0.01" placeholder="0,00" value="${valorUnit||''}" oninput="calcItens()"></div>
       <div><label class="item-field-label">Total</label><div id="its-${lid}" style="font-weight:700;font-size:13.5px;white-space:nowrap;min-width:84px;text-align:right;padding:9px 0">R$ 0,00</div></div>
     </div>`;
 
@@ -4390,6 +4390,22 @@ function addItemRow(containerId,nome,qtd,valorUnit,tipo,refId,dataExecucao,respo
       <div class="resp-grid-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">
         <div><label class="item-field-label" for="itd-${lid}">Data de execução</label><input class="form-control" style="min-width:0" id="itd-${lid}" type="date" value="${dataExecucao||''}"></div>
         <div><label class="item-field-label" for="itp-${lid}">Equipe / Responsável</label><input class="form-control" style="min-width:0" id="itp-${lid}" placeholder="Nome" value="${esc(responsavel||'')}"></div>
+      </div>
+    </div>`;
+  }
+  if(tipo==='equipamento'){
+    // AccertTech também loca equipamento de TI (notebooks/tablets/etc) — pedido
+    // do usuário 2026-12-02: a proposta precisa mostrar qtd. de dias de locação
+    // e se o equipamento tem chip de dados (SIM) ou não. O Total do item passa
+    // a ser qtd × valor por dia × dias de locação (dias=1 não muda nada pra
+    // quem não usa esse campo).
+    bodyHtml+=`<div class="item-card-sub">
+      <div class="item-card-sub-label">📅 Dados da Locação</div>
+      <div class="resp-grid-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end">
+        <div><label class="item-field-label" for="itdl-${lid}">Dias de locação</label><input class="form-control" style="min-width:0" id="itdl-${lid}" type="number" min="1" step="1" value="${diasLocacao||1}" oninput="calcItens()"></div>
+        <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;padding:9px 0">
+          <input type="checkbox" id="itchip-${lid}" ${chipDados?'checked':''}> Com chip de dados (SIM)
+        </label>
       </div>
     </div>`;
   }
@@ -4513,9 +4529,10 @@ function calcItens(){
   itemLines.forEach(lid=>{
     const q=Number(document.getElementById('itq-'+lid)?.value)||0;
     const v=Number(document.getElementById('itv-'+lid)?.value)||0;
-    const sub=q*v;tot+=sub;
+    const dias=Number(document.getElementById('itdl-'+lid)?.value)||1; // só equipamento tem esse campo; 1 não muda nada pros outros tipos
+    const sub=q*v*dias;tot+=sub;
     const el=document.getElementById('its-'+lid);if(el)el.textContent=fmtR(sub);
-    const qv=document.getElementById('ith-qv-'+lid);if(qv)qv.textContent=q+'× '+fmtR(v);
+    const qv=document.getElementById('ith-qv-'+lid);if(qv)qv.textContent=q+'× '+fmtR(v)+(dias>1?' × '+dias+'d':'');
     const th=document.getElementById('ith-tot-'+lid);if(th)th.textContent=fmtR(sub);
   });
   const ov=document.getElementById('orccli-total-view');if(ov)ov.textContent=fmtR(tot);
@@ -4541,6 +4558,10 @@ function collectItens(){
       item.corLed=document.getElementById('itld-'+lid)?.value||'';
       item.qtdBotoes=Number(document.getElementById('itb-'+lid)?.value)||1;
       item.tomada=document.getElementById('itt10-'+lid)?.value||'Não aplicável';
+    }
+    if(tipo==='equipamento'){
+      item.diasLocacao=Number(document.getElementById('itdl-'+lid)?.value)||1;
+      item.chipDados=!!document.getElementById('itchip-'+lid)?.checked;
     }
     return item;
   }).filter(i=>i.nome&&i.qtd>0);
@@ -5050,6 +5071,13 @@ function _gcItensTableHtml(itens,total,titulo){
         ].filter(Boolean);
         if(pares.length)detalhes=`<div style="font-size:9px;color:#777;margin-top:2px">${pares.map(([k,v])=>`${k}: ${esc(v)}`).join(' &nbsp;·&nbsp; ')}</div>`;
       }
+      if(i.tipo==='equipamento'){
+        const paresEq=[
+          i.diasLocacao&&i.diasLocacao>1?['Dias de locação',String(i.diasLocacao)]:null,
+          ['Chip de dados',i.chipDados?'Sim':'Não'],
+        ].filter(Boolean);
+        if(paresEq.length)detalhes=`<div style="font-size:9px;color:#777;margin-top:2px">${paresEq.map(([k,v])=>`${k}: ${esc(v)}`).join(' &nbsp;·&nbsp; ')}</div>`;
+      }
       // Item já adicionado ao orçamento antes de o cadastro ter foto não guarda
       // a própria — busca a foto atual do cadastro (por refId) como reserva,
       // pra não depender de remover e readicionar o item toda vez que o
@@ -5057,7 +5085,8 @@ function _gcItensTableHtml(itens,total,titulo){
       const fotoAtual=i.foto||(i.refId?DB.one(i.tipo==='interruptor'?'interruptores':i.tipo==='equipamento'?'equipamentos':i.tipo==='estoque'?'estoque':i.tipo==='estrutura'?'estruturas':i.tipo==='servico'?'servicos':'',i.refId)?.foto:'')||'';
       const fotoImg=fotoAtual?`<img src="${esc(fotoAtual)}" style="width:34px;height:34px;object-fit:cover;border-radius:5px;border:1px solid #ddd;flex-shrink:0">`:'';
       const nomeCel=fotoAtual?`<div style="display:flex;align-items:center;gap:8px">${fotoImg}<div>${esc(i.nome)}${detalhes}</div></div>`:`${esc(i.nome)}${detalhes}`;
-      return `<tr><td class="c">${idx+1}</td><td>${nomeCel}</td><td class="c">${_gcNum(i.qtd)}</td><td class="c">${_gcNum(i.valorUnit)}</td><td class="c">${_gcNum(i.qtd*i.valorUnit)}</td></tr>`;
+      const subtotalItem=i.qtd*i.valorUnit*(i.diasLocacao||1);
+      return `<tr><td class="c">${idx+1}</td><td>${nomeCel}</td><td class="c">${_gcNum(i.qtd)}</td><td class="c">${_gcNum(i.valorUnit)}</td><td class="c">${_gcNum(subtotalItem)}</td></tr>`;
     }).join('')||'<tr><td colspan="5" style="text-align:center;color:#999">Nenhum item</td></tr>'}</tbody>
     <tfoot><tr><td colspan="2">Total</td><td class="c">${_gcNum(totalQtd)}</td><td></td><td class="c">${_gcNum(total)}</td></tr></tfoot>
   </table>
@@ -5227,7 +5256,7 @@ function openModalContrato(id){
   document.getElementById('ctr-lancar').value='sim';
   document.getElementById('ctr-obs').value=c.observacoes||'';
   if(!c.dias)calcDiasLocacao();
-  if(c.itens?.length)c.itens.forEach(i=>addItemRow('ctr-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true,i.foto));
+  if(c.itens?.length)c.itens.forEach(i=>addItemRow('ctr-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true,i.foto,i.diasLocacao,i.chipDados));
   else _itensEmptyState('ctr-itens-list');
   if(c.parcelas?.length)c.parcelas.forEach(p=>addParcRow('ctr-parc-list',p.vencimento,p.valor,p.forma,p.obs));
   openModal('modal-contrato');
@@ -5307,7 +5336,7 @@ function gerarContratoDeOrcamento(id){
   document.getElementById('ctr-lancar').value='sim';
   document.getElementById('ctr-obs').value=o.observacoes||'';
   calcDiasLocacao();
-  if(o.itens?.length)o.itens.forEach(i=>addItemRow('ctr-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true,i.foto));
+  if(o.itens?.length)o.itens.forEach(i=>addItemRow('ctr-itens-list',i.nome,i.qtd,i.valorUnit,i.tipo,i.refId,i.dataExecucao,i.responsavel,i.localInstalacao,i.corLed,i.qtdBotoes,i.tomada,true,i.foto,i.diasLocacao,i.chipDados));
   else _itensEmptyState('ctr-itens-list');
   if(o.parcelas?.length)o.parcelas.forEach(p=>addParcRow('ctr-parc-list',p.vencimento,p.valor,p.forma,p.obs));
   closeModal('modal-orcamentocli');
