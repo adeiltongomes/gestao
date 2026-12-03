@@ -4202,7 +4202,7 @@ function saveOrcamentoCli(){
   if(!inicio||!fim){toast('Informe as datas','error');return;}
   const itens=collectItens();
   if(!itens.length){toast('Adicione ao menos um item','error');return;}
-  const valorTotal=itens.reduce((s,i)=>s+i.qtd*i.valorUnit,0);
+  const valorTotal=itens.reduce((s,i)=>s+i.qtd*i.valorUnit*(i.diasLocacao||1),0);
   const pagamento=document.getElementById('orccli-pagamento').value;
   const numParcelas=pagamento==='parcelado'?Number(document.getElementById('orccli-parcelas').value)||2:1;
   const parcelas=collectParcelas();
@@ -4817,7 +4817,7 @@ function _clienteBox(cli){
 function _itensTable(itens,total,ocultarDetalheServico){
   return `<table class="doc-table">
     <thead><tr><th>Item</th><th>Qtd.</th><th class="r">Vr. Unit.</th><th class="r">Vr. Total</th></tr></thead>
-    <tbody>${(itens||[]).map(i=>`<tr><td>${esc(i.nome)}${!ocultarDetalheServico&&i.tipo==='servico'&&(i.dataExecucao||i.responsavel)?`<div style="font-size:11px;color:#8a8372">${i.dataExecucao?'Execução: '+fmtD(i.dataExecucao):''}${i.dataExecucao&&i.responsavel?' · ':''}${i.responsavel?'Resp.: '+esc(i.responsavel):''}</div>`:''}</td><td>${i.qtd}</td><td class="r">${fmtR(i.valorUnit)}</td><td class="r">${fmtR(i.qtd*i.valorUnit)}</td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:#a39d8f">Nenhum item</td></tr>'}</tbody>
+    <tbody>${(itens||[]).map(i=>`<tr><td>${esc(i.nome)}${!ocultarDetalheServico&&i.tipo==='servico'&&(i.dataExecucao||i.responsavel)?`<div style="font-size:11px;color:#8a8372">${i.dataExecucao?'Execução: '+fmtD(i.dataExecucao):''}${i.dataExecucao&&i.responsavel?' · ':''}${i.responsavel?'Resp.: '+esc(i.responsavel):''}</div>`:''}</td><td>${i.qtd}</td><td class="r">${fmtR(i.valorUnit)}</td><td class="r">${fmtR(i.qtd*i.valorUnit*(i.diasLocacao||1))}</td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:#a39d8f">Nenhum item</td></tr>'}</tbody>
     <tfoot><tr><td colspan="3">Total</td><td class="r">${fmtR(total)}</td></tr></tfoot>
   </table>`;
 }
@@ -5268,7 +5268,7 @@ function saveContrato(){
   if(!inicio||!fim){toast('Informe as datas','error');return;}
   const itens=collectItens();
   if(!itens.length){toast('Adicione ao menos um item','error');return;}
-  const valorTotal=itens.reduce((s,i)=>s+i.qtd*i.valorUnit,0);
+  const valorTotal=itens.reduce((s,i)=>s+i.qtd*i.valorUnit*(i.diasLocacao||1),0);
   const parcelas=collectParcelas();
   const isNew=!document.getElementById('ctr-id').value;
   const existente=!isNew?DB.one('contratos',document.getElementById('ctr-id').value):null;
